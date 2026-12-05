@@ -3,7 +3,7 @@ Healthcare within every village's reach. It's simple and people say it every day
 
 Pahunch connects three people after a hospital discharge: the **hospital** that prescribes follow-up tests, the **patient** who has to find a centre that is actually running that test, and the **Pahunch verification team** that checks centres are what they claim to be.
 
-Next.js app with a built-in backend: a local SQLite database, password sign-in with role-based access, and server-side APIs for all three portals. All patient data is **synthetic**.
+One Next.js app with the backend built in (there is no separate backend server or second port): a local SQLite database, password sign-in with role-based access, and server-side APIs for all three portals. All patient data is **synthetic**.
 
 ## Run it
 
@@ -25,7 +25,7 @@ npm start
 Checks:
 
 ```bash
-npm run typecheck
+npm run typecheck   # generates Next.js route types, then runs tsc
 npm run lint
 ```
 
