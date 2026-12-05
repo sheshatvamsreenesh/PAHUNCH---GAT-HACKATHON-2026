@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getVersion, subscribe } from "@/lib/api/store";
+import { useToast } from "@/components/shared/Toast";
 
 export interface QueryState<T> {
   data: T | undefined;
@@ -52,7 +53,9 @@ export function useQuery<T>(fetcher: () => Promise<T>, deps: readonly unknown[] 
   };
 }
 
-export function useMutation<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
+/** Runs a write. Resolves to the result, or undefined on failure (an error toast is shown). */
+export function useMutation<A extends unknown[], R>(fn: (...args: A) => Promise<R>, { silent = false } = {}) {
+  const toast = useToast();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error | undefined>();
   const fnRef = useRef(fn);
@@ -65,11 +68,12 @@ export function useMutation<A extends unknown[], R>(fn: (...args: A) => Promise<
       return await fnRef.current(...args);
     } catch (e) {
       setError(e as Error);
+      if (!silent) toast.show({ title: "That didn't save", body: (e as Error).message, tone: "error" });
       return undefined;
     } finally {
       setPending(false);
     }
-  }, []);
+  }, [silent, toast]);
 
   return { run, pending, error, reset: () => setError(undefined) };
 }

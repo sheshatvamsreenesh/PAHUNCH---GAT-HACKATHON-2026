@@ -89,7 +89,7 @@ export function MetricTile({
     </>
   );
   const cls = cn(
-    "flex min-h-[220px] flex-col p-4 sm:min-h-[288px]",
+    "flex min-h-[176px] flex-col p-4 sm:min-h-[288px] [&_svg]:max-sm:h-[72px]",
     tileTones[tone],
     href && "transition-transform duration-200 hover:-translate-y-0.5",
     className,

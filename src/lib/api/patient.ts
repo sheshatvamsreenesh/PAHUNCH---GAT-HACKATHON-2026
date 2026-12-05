@@ -29,12 +29,34 @@ import {
 
 const me = (db: DemoDB) => db.patients.find((p) => p.id === DEMO_SESSION.patientId)!;
 
+const NEARBY_KM = 15;
+
+/** Centres within 15 km where this test is confirmed or awaiting confirmation today. */
+function nearbyCentresFor(db: DemoDB, testCode: string) {
+  const patient = me(db);
+  return db.centres.filter((c) => {
+    const o = c.offerings.find((x) => x.testCode === testCode);
+    return (
+      o &&
+      (o.availability === "confirmed" || o.availability === "awaiting") &&
+      !c.hiddenFromAvailableToday &&
+      c.verificationStatus !== "pending" &&
+      distanceKm(patient.mapPos, c.mapPos) <= NEARBY_KM
+    );
+  }).length;
+}
+
 function myTests(db: DemoDB) {
   return db.prescribedTests
     .filter((t) => t.patientId === DEMO_SESSION.patientId)
-    .map((t) => prescribedTestView(db, t))
+    .map((t) => ({
+      ...prescribedTestView(db, t),
+      nearbyCentres: isTestDone(t) ? 0 : nearbyCentresFor(db, t.testCode),
+    }))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
+
+export type MyTest = ReturnType<typeof myTests>[number];
 
 export interface AgendaItem {
   id: string;
@@ -72,7 +94,7 @@ export function getPatientDashboard() {
           date: t.booking!.date,
           time: t.booking!.time,
           title: t.test.name,
-          detail: `${t.centre?.name}`,
+          detail: t.centre ? `${t.centre.name}, ${distanceKm(patient.mapPos, t.centre.mapPos)} km` : "",
           kind: "booking" as const,
           status: t.booking!.status === "confirmed" ? ("confirmed" as const) : ("requested" as const),
           note: t.test.fastingHours ? `Fast for ${t.test.fastingHours} hours before` : undefined,
@@ -92,7 +114,7 @@ export function getPatientDashboard() {
         id: t.id,
         date: t.dueDate,
         time: "",
-        title: `Book ${t.test.name.toLowerCase()}`,
+        title: `Book ${t.test.name.charAt(0).toLowerCase()}${t.test.name.slice(1)}`,
         detail: `Before ${formatDate(t.dueDate)}`,
         kind: "todo" as const,
         status: "todo" as const,
@@ -135,7 +157,7 @@ export function searchCentres(params: CentreSearchParams) {
     const db = readDb();
     const patient = me(db);
     const q = params.query?.trim().toLowerCase();
-    const results: CentreResult[] = db.centres
+    const candidates: CentreResult[] = db.centres
       .map((c) => ({
         ...centreSummary(db, c),
         distanceKm: distanceKm(patient.mapPos, c.mapPos),
@@ -145,25 +167,44 @@ export function searchCentres(params: CentreSearchParams) {
       .filter((c) => (params.maxDistanceKm ? c.distanceKm <= params.maxDistanceKm : true))
       .filter((c) => (params.ownership && params.ownership !== "all" ? c.ownership === params.ownership : true))
       .filter((c) =>
-        params.availableTodayOnly
-          ? c.openToday && !c.hiddenFromAvailableToday && (!c.offering || c.offering.availability === "confirmed")
-          : true,
-      )
-      .filter((c) =>
         q
           ? [c.name, c.block, c.address, ...c.offerings.map((o) => testByCode(db, o.testCode).name)]
               .join(" ")
               .toLowerCase()
               .includes(q)
           : true,
-      )
-      .sort((a, b) => {
-        // Confirmed availability first, then trust score, then distance.
-        const rank = (r: CentreResult) =>
-          r.offering?.availability === "confirmed" && !r.hiddenFromAvailableToday ? 0 : r.offering?.availability === "awaiting" ? 1 : 2;
-        return rank(a) - rank(b) || b.trustScore - a.trustScore || a.distanceKm - b.distanceKm;
-      });
-    return { results, patientPos: patient.mapPos, patientArea: patient.block };
+      );
+
+    // "Available today" never shows outdated or contradicted data as live.
+    // Centres it removes are returned separately, with the reason, so the
+    // patient can see why rather than wonder where a nearby centre went.
+    const hiddenReason = (c: CentreResult): string | undefined => {
+      if (c.hiddenFromAvailableToday) return c.hiddenReason ?? "Hidden while our team checks reports from patients.";
+      if (!c.openToday) return "Closed today.";
+      if (c.offering?.availability === "unavailable") return "Not running right now, as reported to us.";
+      if (c.offering?.availability === "outdated") return "Last update is too old to show as live. Call before you go.";
+      if (c.verificationStatus === "pending") return "New centre. Our team has not visited yet.";
+      return undefined;
+    };
+
+    const rank = (r: CentreResult) =>
+      r.offering?.availability === "confirmed" && !r.hiddenFromAvailableToday ? 0 : r.offering?.availability === "awaiting" ? 1 : 2;
+    const order = (a: CentreResult, b: CentreResult) =>
+      rank(a) - rank(b) || b.trustScore - a.trustScore || a.distanceKm - b.distanceKm;
+
+    const none: (CentreResult & { reason: string })[] = [];
+    if (!params.availableTodayOnly) {
+      return { results: candidates.sort(order), hidden: none, patientPos: patient.mapPos, patientArea: patient.block };
+    }
+    return {
+      results: candidates.filter((c) => !hiddenReason(c)).sort(order),
+      hidden: candidates
+        .filter((c) => hiddenReason(c))
+        .map((c) => ({ ...c, reason: hiddenReason(c)! }))
+        .sort((a, b) => a.distanceKm - b.distanceKm),
+      patientPos: patient.mapPos,
+      patientArea: patient.block,
+    };
   });
 }
 
@@ -181,7 +222,13 @@ export function getCentreForPatient(centreId: string) {
         .filter((r) => r.centreId === centreId)
         .sort((a, b) => b.visitDate.localeCompare(a.visitDate))[0],
       trustModel: db.trustScoreModel,
-      openTasks: myTests(db).filter((t) => t.status === "not-booked" && centre.offerings.some((o) => o.testCode === t.testCode)),
+      openTasks: myTests(db).filter(
+        (t) =>
+          t.status === "not-booked" &&
+          centre.offerings.some(
+            (o) => o.testCode === t.testCode && (o.availability === "confirmed" || o.availability === "awaiting"),
+          ),
+      ),
     };
   });
 }
@@ -260,7 +307,7 @@ export function requestBooking(input: BookingRequestInput) {
       id: newId("h"),
       at: now(),
       actor: me(db).name,
-      text: `Requested ${testByCode(db, test.testCode).name.toLowerCase()} at ${centre?.name}.`,
+      text: `Requested ${testByCode(db, test.testCode).name} at ${centre?.name}.`,
       portal: "hospital",
       href: "/hospital/tests",
     });
@@ -272,23 +319,25 @@ export function requestBooking(input: BookingRequestInput) {
 export function demoCentreConfirmsBooking(bookingId: string) {
   return mutate((db) => {
     const b = db.bookings.find((x) => x.id === bookingId);
-    if (!b) return;
+    if (!b) return false;
     b.status = "confirmed";
     const t = db.prescribedTests.find((x) => x.id === b.prescribedTestId);
     if (t) t.status = "confirmed";
+    return true;
   });
 }
 
 export function cancelBooking(bookingId: string) {
   return mutate((db) => {
     const b = db.bookings.find((x) => x.id === bookingId);
-    if (!b) return;
+    if (!b) return false;
     b.status = "cancelled";
     const t = db.prescribedTests.find((x) => x.id === b.prescribedTestId);
     if (t) {
       t.status = "not-booked";
       t.bookingId = undefined;
     }
+    return true;
   });
 }
 
@@ -410,6 +459,7 @@ export function acknowledgeReminder(id: string) {
   return mutate((db) => {
     const r = db.reminders.find((x) => x.id === id);
     if (r) r.acknowledged = true;
+    return true;
   });
 }
 
@@ -424,4 +474,9 @@ export function updateCaregiver(input: { name: string; relation: string; phone: 
 
 export function getMe() {
   return respond(() => me(readDb()));
+}
+
+/** GET /trust-model (public explanation of the score) */
+export function getTrustModel() {
+  return respond(() => readDb().trustScoreModel);
 }

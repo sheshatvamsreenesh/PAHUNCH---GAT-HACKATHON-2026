@@ -155,16 +155,18 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-rail px-5 pb-6 pt-8 lg:flex">
-        <Brand href={config.homeHref} subtitle={config.subtitle} />
-        <nav className="mt-12" aria-label="Main">
-          <NavList items={config.nav} />
-        </nav>
-        <div className="mt-auto pt-8">
-          <SwitchPortal />
-          {config.promo}
-        </div>
-      </aside>
+      <div className="hidden border-r border-line bg-rail lg:block">
+        <aside className="sticky top-0 flex h-dvh flex-col overflow-y-auto px-5 pb-6 pt-8">
+          <Brand href={config.homeHref} subtitle={config.subtitle} />
+          <nav className="mt-12" aria-label="Main">
+            <NavList items={config.nav} />
+          </nav>
+          <div className="mt-auto pt-8">
+            <SwitchPortal />
+            {config.promo}
+          </div>
+        </aside>
+      </div>
 
       {/* Mobile drawer */}
       {open && (
