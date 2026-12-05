@@ -13,8 +13,9 @@ import { useMutation, useQuery } from "@/hooks/useQuery";
 import { patientApi } from "@/lib/api";
 import { cn, formatDate, formatDateTime, formatTime, relativeDue } from "@/lib/format";
 import { useT } from "@/lib/i18n";
-import { testStatus } from "@/lib/status";
+import { trackingStatusMeta } from "@/lib/status";
 import { Tx } from "@/components/shared/Tx";
+import type { Reminder } from "@/types";
 
 const timingIcon = { morning: Sunrise, afternoon: Sun, night: Moon };
 const timingLabel = { morning: "Morning", afternoon: "Afternoon", night: "Night" };
@@ -23,10 +24,17 @@ const contactIcon = { ambulance: Ambulance, hospital: Building2, doctor: Stethos
 
 export default function RemindersPage() {
   const q = useQuery(() => patientApi.getAftercare(), []);
+  const autoTitle = (a: NonNullable<Reminder["auto"]>) => {
+    const test = tr(a.testName);
+    if (a.offsetDays === -1) return tr("{test} is overdue", { test });
+    if (a.offsetDays === 0) return tr("{test} is due today", { test });
+    if (a.offsetDays === 1) return tr("{test} is due tomorrow", { test });
+    return tr("{test} is due in {n} days", { test, n: a.offsetDays });
+  };
   const ack = useMutation(patientApi.acknowledgeReminder);
   const [cgOpen, setCgOpen] = useState(false);
   const toast = useToast();
-  const { lang, tr } = useT();
+  const { tr } = useT();
 
   return (
     <div className="pt-2 lg:pt-4">
@@ -71,7 +79,7 @@ export default function RemindersPage() {
                                 : `Due ${formatDate(t.dueDate)} (${relativeDue(t.dueDate)})`}
                             </div>
                           </div>
-                          <StatusBadge meta={testStatus[t.status]} />
+                          <StatusBadge meta={trackingStatusMeta[t.tracking]} />
                         </li>
                       ))}
                       {d.followUps
@@ -130,12 +138,13 @@ export default function RemindersPage() {
                             <Icon className="mt-0.5 size-5 shrink-0 text-teal" aria-hidden />
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <span className="font-semibold">{r.title}</span>
+                                <span className="font-semibold">{r.auto ? autoTitle(r.auto) : r.title}</span>
+                                {r.auto && r.recipient === "patient" && <span className="bg-panel px-1.5 py-0.5 text-[11px] font-semibold text-ink-2"><Tx>To you</Tx></span>}
                                 {r.recipient === "caregiver" && <span className="bg-amber-soft px-1.5 py-0.5 text-[11px] font-semibold text-amber-deep"><Tx>To caregiver</Tx></span>}
                               </div>
-                              <p className="mt-0.5 text-[13px] text-ink-2">{r.body}</p>
+                              <p className="mt-0.5 text-[13px] text-ink-2">{r.auto ? (r.auto.offsetDays === -1 ? tr("Please book or contact your hospital.") : tr("Find a centre and book")) : r.body}</p>
                               <div className="mt-1 text-[12px] text-muted">
-                                {formatDateTime(r.at)} · {r.channel === "voice-call" ? "Voice call" : r.channel === "sms" ? "SMS" : "App"}
+                                {formatDateTime(r.at)} · {r.auto ? tr("In-app only. No SMS or calls are sent.") : r.channel === "voice-call" ? "Voice call" : r.channel === "sms" ? "SMS" : "App"}
                               </div>
                             </div>
                             {r.acknowledged ? (

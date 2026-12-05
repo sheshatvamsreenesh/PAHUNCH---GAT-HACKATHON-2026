@@ -13,7 +13,7 @@ import { useToast } from "@/components/shared/Toast";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { hospitalApi } from "@/lib/api";
 import { cn, formatDate, formatDateTime, formatTime, plural, relativeDue } from "@/lib/format";
-import { followUpStatus, reportStatus, testStatus } from "@/lib/status";
+import { followUpStatus, reportStatus, trackingStatusMeta } from "@/lib/status";
 
 const timingLabel = { morning: "Morning", afternoon: "Afternoon", night: "Night" };
 const foodLabel = { before: "before food", after: "after food", any: "with or without food" };
@@ -88,7 +88,7 @@ export default function HospitalPatientDetail() {
                               />
                             ),
                           },
-                          { key: "s", header: "Status", render: (t) => <StatusBadge meta={testStatus[t.status]} /> },
+                          { key: "s", header: "Status", render: (t) => <StatusBadge meta={trackingStatusMeta[t.tracking]} /> },
                           { key: "c", header: "Centre", render: (t) => (t.centre ? <CellStack primary={t.centre.name} secondary={t.booking ? `${formatDate(t.booking.date)} · ${t.booking.ref}` : undefined} /> : <span className="text-muted">Not chosen</span>) },
                           {
                             key: "r",

@@ -5,6 +5,7 @@
  * return. Derived fields such as trustScore and distanceKm are computed
  * here to stand in for the server; components never compute them.
  */
+import { trackingStatus, type TrackingStatus } from "@/lib/tracking";
 import type {
   Booking,
   Complaint,
@@ -42,6 +43,8 @@ export interface PrescribedTestView extends PrescribedTest {
   report?: Report;
   daysUntilDue: number;
   isOverdue: boolean;
+  /** Pending · Upcoming · Due today · Overdue · booking statuses · Completed (Asia/Kolkata date). */
+  tracking: TrackingStatus;
 }
 
 export interface ReportView extends Report {
@@ -153,6 +156,7 @@ export function prescribedTestView(db: DemoDB, t: PrescribedTest): PrescribedTes
     centre: booking ? centreById(db, booking.centreId) : undefined,
     report,
     daysUntilDue,
+    tracking: trackingStatus(t, today()),
     isOverdue: daysUntilDue < 0 && !isTestDone(t),
   };
 }

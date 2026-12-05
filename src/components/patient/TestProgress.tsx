@@ -22,7 +22,8 @@ const position: Record<TestStatus, number> = {
 };
 
 /** Five-step progress strip for one prescribed test. */
-export function TestProgress({ status, lang = "en" }: { status: TestStatus; lang?: Language }) {
+// `lang` is accepted for compatibility; labels are translated by <Tx> from the app language.
+export function TestProgress({ status }: { status: TestStatus; lang?: Language }) {
   const at = position[status];
   return (
     <ol className="grid grid-cols-5 gap-1" aria-label="Progress">

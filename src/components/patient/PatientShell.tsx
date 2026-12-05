@@ -23,7 +23,7 @@ const nav: ShellConfig["nav"] = [
 const mobileTabs = nav.filter((n) => ["/patient", "/patient/tests", "/patient/centres", "/patient/reports", "/patient/reminders"].includes(n.href));
 
 function Chips() {
-  const { t, tr } = useT();
+  const { t } = useT();
   const q = useQuery(() => patientApi.getPatientDashboard(), []);
   if (!q.data) return null;
   const { doneCount, totalCount, nextDueInDays } = q.data;

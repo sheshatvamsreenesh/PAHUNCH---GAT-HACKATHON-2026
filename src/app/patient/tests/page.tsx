@@ -15,10 +15,11 @@ import { testName, testSentence } from "@/components/patient/copy";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { patientApi } from "@/lib/api";
 import type { MyTest } from "@/lib/api";
-import { cn, formatDate, formatTime, relativeDue } from "@/lib/format";
+import { cn, formatDate, formatTime } from "@/lib/format";
 import { useT } from "@/lib/i18n";
-import { reportStatus, testStatus } from "@/lib/status";
+import { reportStatus, trackingStatusMeta } from "@/lib/status";
 import { Tx } from "@/components/shared/Tx";
+import { Deadline } from "@/components/shared/Deadline";
 
 type Filter = "all" | "todo" | "booked" | "done";
 
@@ -31,7 +32,7 @@ function TestCard({ t, doctor }: { t: MyTest; doctor: string }) {
   const toast = useToast();
   const confirm = useMutation(patientApi.demoCentreConfirmsBooking);
   const cancel = useMutation(patientApi.cancelBooking);
-  const meta = testStatus[t.status];
+  const meta = trackingStatusMeta[t.tracking];
 
   return (
     <article className={cn("border bg-paper", t.isOverdue ? "border-danger/50" : "border-line")}>
@@ -60,7 +61,7 @@ function TestCard({ t, doctor }: { t: MyTest; doctor: string }) {
               <div>
                 <dt className="text-muted"><Tx>Due by</Tx></dt>
                 <dd className="font-semibold">
-                  {formatDate(t.dueDate, "medium")} <span className="font-normal text-muted">({relativeDue(t.dueDate)})</span>
+                  {formatDate(t.dueDate, "medium")} <Deadline t={t} className="font-normal" />
                 </dd>
               </div>
             </div>

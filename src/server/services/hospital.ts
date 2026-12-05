@@ -2,7 +2,8 @@
  * Hospital admin portal data access.
  */
 import type { DischargePlan, DischargePlanInput, FollowUpStatus, Patient, ReportStatus } from "@/types";
-import { session as DEMO_SESSION } from "../context";
+import { currentUser, markMutated, session as DEMO_SESSION } from "../context";
+import { approveRule, generateReminders, getRule, ruleAudit } from "../reminders";
 import { daysFromToday, formatDate, now, today } from "@/lib/format";
 import { ApiError, mutate, newId, readDb, respond, type DemoDB } from "./store";
 import { followUpView, isTestDone, prescribedTestView, reportView, testByCode, type PrescribedTestView } from "./views";
@@ -396,5 +397,43 @@ export function updateFollowUpStatus(id: string, status: "completed" | "missed" 
     if (!f || !ownsPatient(db, f.patientId)) throw new ApiError("Follow-up not found", "not_found", 404);
     f.status = status;
     return true;
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Clinician-approved reminder rule                                    */
+/* ------------------------------------------------------------------ */
+
+/** GET /hospital/reminder-rule */
+export function getReminderRule() {
+  return respond(() => {
+    const hospitalId = DEMO_SESSION.hospitalId;
+    return { rule: getRule(hospitalId), audit: ruleAudit(hospitalId) };
+  });
+}
+
+/** POST /hospital/reminder-rule/approve: hospital staff only; records approver and time. */
+export function approveReminderRule(input: { offsets: number[]; includeOverdue: boolean }) {
+  return respond(() => {
+    const u = currentUser();
+    const hospitalId = DEMO_SESSION.hospitalId;
+    let rule;
+    try {
+      rule = approveRule(hospitalId, { id: u.id, name: u.name }, input);
+    } catch (e) {
+      throw new ApiError((e as Error).message);
+    }
+    const run = generateReminders({ hospitalId });
+    markMutated();
+    return { rule, audit: ruleAudit(hospitalId), run };
+  });
+}
+
+/** POST /hospital/reminders/run: same idempotent job as /api/jobs/reminders, for this hospital. */
+export function runReminderJob() {
+  return respond(() => {
+    const run = generateReminders({ hospitalId: DEMO_SESSION.hospitalId });
+    markMutated();
+    return run;
   });
 }

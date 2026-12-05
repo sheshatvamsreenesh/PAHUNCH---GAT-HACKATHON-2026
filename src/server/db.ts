@@ -147,6 +147,32 @@ export function migrate(db: Database.Database) {
         }
       },
     ],
+    [
+      3,
+      () => {
+        // Clinician-approved reminder rules (one per hospital) and their audit trail. Additive only.
+        db.exec(`
+          CREATE TABLE IF NOT EXISTS reminder_rules (
+            hospital_id TEXT PRIMARY KEY,
+            offsets TEXT NOT NULL,
+            include_overdue INTEGER NOT NULL DEFAULT 1,
+            approved_by TEXT,
+            approved_by_name TEXT,
+            approved_at TEXT,
+            updated_at TEXT NOT NULL
+          );
+          CREATE TABLE IF NOT EXISTS reminder_rule_audit (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            hospital_id TEXT NOT NULL,
+            at TEXT NOT NULL,
+            actor_id TEXT NOT NULL,
+            actor_name TEXT NOT NULL,
+            action TEXT NOT NULL,
+            detail TEXT NOT NULL
+          );
+        `);
+      },
+    ],
   ];
 
   for (const [v, run] of migrations) {

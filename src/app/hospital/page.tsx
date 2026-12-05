@@ -11,7 +11,7 @@ import { MetricTile, PageHero, SectionHeading, SplitLayout, TileRow } from "@/co
 import { useQuery } from "@/hooks/useQuery";
 import { hospitalApi } from "@/lib/api";
 import { cn, formatDate, formatDateTime, formatTime, plural, relativeDue } from "@/lib/format";
-import { reportStatus, testStatus } from "@/lib/status";
+import { reportStatus, trackingStatusMeta } from "@/lib/status";
 import { Tx } from "@/components/shared/Tx";
 
 export default function HospitalDashboard() {
@@ -89,7 +89,7 @@ export default function HospitalDashboard() {
                             />
                           ),
                         },
-                        { key: "s", header: "Status", render: (t) => <StatusBadge meta={testStatus[t.status]} /> },
+                        { key: "s", header: "Status", render: (t) => <StatusBadge meta={trackingStatusMeta[t.tracking]} /> },
                         { key: "c", header: "Caregiver", render: (t) => (t.patient.caregiver ? <CellStack primary={t.patient.caregiver.name} secondary={t.patient.caregiver.phone} /> : <span className="text-muted">None</span>) },
                       ]}
                     />

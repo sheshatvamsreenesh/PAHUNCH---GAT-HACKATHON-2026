@@ -11,11 +11,12 @@ import { CellStack, DataTable } from "@/components/shared/DataTable";
 import { DemoNote } from "@/components/shared/Misc";
 import { EmptyState, ListSkeleton, QueryView } from "@/components/shared/States";
 import { PageHeader } from "@/components/shared/Surfaces";
+import { ReminderRulePanel } from "@/components/hospital/ReminderRulePanel";
 import { useToast } from "@/components/shared/Toast";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { hospitalApi, type PrescribedTestView } from "@/lib/api";
 import { cn, formatDate, plural, relativeDue } from "@/lib/format";
-import { reportStatus, testStatus } from "@/lib/status";
+import { reportStatus, trackingStatusMeta } from "@/lib/status";
 
 type View = "all" | "overdue" | "due-soon" | "booked" | "done";
 
@@ -55,6 +56,7 @@ export default function TestTracking() {
   return (
     <div className="pt-2 lg:pt-4">
       <PageHeader title="Test tracking" description="Every test prescribed at discharge, from booking to report." />
+      <ReminderRulePanel />
       <Tabs
         value={view}
         onChange={(v) => {
@@ -138,7 +140,7 @@ export default function TestTracking() {
                   />
                 ),
               },
-              { key: "s", header: "Status", render: (t) => <StatusBadge meta={testStatus[t.status]} /> },
+              { key: "s", header: "Status", render: (t) => <StatusBadge meta={trackingStatusMeta[t.tracking]} /> },
               { key: "c", header: "Centre", render: (t) => (t.centre ? <CellStack primary={t.centre.name} secondary={t.booking ? `${formatDate(t.booking.date)} · ${t.booking.ref}` : undefined} /> : <span className="text-muted">—</span>) },
               {
                 key: "r",

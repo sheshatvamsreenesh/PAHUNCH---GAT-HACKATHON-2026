@@ -14,6 +14,7 @@ import type {
   VerificationStatus,
   VisitReason,
 } from "@/types";
+import type { TrackingStatus } from "./tracking";
 
 export type Tone = "teal" | "amber" | "navy" | "danger" | "purple" | "neutral";
 
@@ -22,6 +23,19 @@ export interface StatusMeta {
   labelHi?: string;
   tone: Tone;
 }
+
+/** Test tracking status: workflow status combined with the due date (see src/lib/tracking.ts). */
+export const trackingStatusMeta: Record<TrackingStatus, StatusMeta> = {
+  pending: { label: "Pending", tone: "neutral" },
+  upcoming: { label: "Upcoming", tone: "amber" },
+  "due-today": { label: "Due today", tone: "amber" },
+  overdue: { label: "Overdue", tone: "danger" },
+  "booking-requested": { label: "Booking requested", tone: "purple" },
+  confirmed: { label: "Confirmed booking", tone: "navy" },
+  "sample-collected": { label: "Sample collected", tone: "teal" },
+  completed: { label: "Completed", tone: "teal" },
+  "report-uploaded": { label: "Report uploaded", tone: "teal" },
+};
 
 export const testStatus: Record<TestStatus, StatusMeta> = {
   pending: { label: "Pending", labelHi: "बाद में", tone: "neutral" },

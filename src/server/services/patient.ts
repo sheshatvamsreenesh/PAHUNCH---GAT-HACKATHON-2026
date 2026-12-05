@@ -12,6 +12,7 @@ import type {
   Review,
 } from "@/types";
 import { session as DEMO_SESSION } from "../context";
+import { generateReminders } from "../reminders";
 import { addDays, daysFromToday, formatDate, now, today } from "@/lib/format";
 import { ApiError, mutate, newId, readDb, respond, type DemoDB } from "./store";
 import {
@@ -472,6 +473,8 @@ export function submitReview(input: NewReviewInput) {
 /** GET /patient/aftercare */
 export function getAftercare() {
   return respond(() => {
+    // Idempotent: creates any reminders that are now due for this patient, then reads them.
+    generateReminders({ patientId: DEMO_SESSION.patientId });
     const db = readDb();
     const patient = me(db);
     const plan = db.dischargePlans.find((p) => p.patientId === patient.id && p.status === "published");
@@ -481,7 +484,7 @@ export function getAftercare() {
       doctor: db.doctors.find((d) => d.id === plan?.doctorId),
       hospital: db.hospitals.find((h) => h.id === patient.hospitalId)!,
       reminders: db.reminders
-        .filter((r) => r.patientId === patient.id)
+        .filter((r) => r.patientId === patient.id && r.auto?.state !== "cancelled")
         .sort((a, b) => b.at.localeCompare(a.at)),
       upcomingTests: myTests(db).filter((t) => !isTestDone(t)),
       followUps: db.followUps

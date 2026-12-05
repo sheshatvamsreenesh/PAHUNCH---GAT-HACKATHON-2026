@@ -1,5 +1,3 @@
-import { DEMO_TODAY } from "@/data/mock/reference";
-
 const TZ = "Asia/Kolkata";
 
 /** Join class names, skipping falsy values. */
@@ -7,9 +5,15 @@ export function cn(...parts: unknown[]) {
   return parts.filter((p): p is string => typeof p === "string" && p.length > 0).join(" ");
 }
 
-/** Today's date for the prototype. Swap for a real clock once data is live. */
-export function today(): string {
-  return DEMO_TODAY;
+/**
+ * Today's date on the Asia/Kolkata calendar (YYYY-MM-DD).
+ * For deterministic tests and demos set NEXT_PUBLIC_PAHUNCH_FIXED_DATE=YYYY-MM-DD (read on server and client).
+ */
+const FIXED_DATE = process.env.NEXT_PUBLIC_PAHUNCH_FIXED_DATE;
+
+export function today(now: Date = new Date()): string {
+  if (FIXED_DATE && /^\d{4}-\d{2}-\d{2}$/.test(FIXED_DATE)) return FIXED_DATE;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 function asDate(value: string): Date {

@@ -418,6 +418,16 @@ export interface Reminder {
   channel: "sms" | "app" | "voice-call";
   recipient: "patient" | "caregiver";
   acknowledged: boolean;
+  /** Set on reminders generated from the hospital's clinician-approved rule (src/server/reminders.ts). */
+  auto?: {
+    testId: ID;
+    testName: string;
+    dueDate: ISODate;
+    /** Days before the due date; -1 = the "overdue" reminder. */
+    offsetDays: number;
+    /** "active" until the test is done, cancelled or its due date changes. In-app only: never sent by SMS/call. */
+    state: "active" | "cancelled";
+  };
 }
 
 export interface EmergencyContact {
