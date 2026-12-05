@@ -127,7 +127,7 @@ export default function FindCentrePage() {
                 />
               )}
               {results.map((c) => (
-                <CentreCard key={c.id} c={c} selected={selected === c.id} onSelect={() => setSelected(c.id)} bookHref={bookHref(c.id)} />
+                <CentreCard key={c.id} c={c} testCode={testCode || undefined} selected={selected === c.id} onSelect={() => setSelected(c.id)} bookHref={bookHref(c.id)} />
               ))}
               {q.data && q.data.hidden.length > 0 && (
                 <div className="pt-4">
@@ -136,7 +136,7 @@ export default function FindCentrePage() {
                   </div>
                   <div className="space-y-3">
                     {q.data.hidden.map((c) => (
-                      <CentreCard key={c.id} c={c} hiddenReason={c.reason} selected={selected === c.id} onSelect={() => setSelected(c.id)} />
+                      <CentreCard key={c.id} c={c} testCode={testCode || undefined} hiddenReason={c.reason} selected={selected === c.id} onSelect={() => setSelected(c.id)} />
                     ))}
                   </div>
                 </div>

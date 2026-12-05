@@ -35,6 +35,31 @@ const dict = {
   "caregiver.cta": { en: "Invite", hi: "बुलाएँ" },
   "search.placeholder": { en: "Search a test or a centre", hi: "जाँच या सेंटर खोजें" },
   "emergency": { en: "Emergency? Call 108", hi: "इमरजेंसी? 108 पर कॉल करें" },
+  "avail.confirmed": { en: "Available", hi: "उपलब्ध" },
+  "avail.unavailable": { en: "Not available", hi: "उपलब्ध नहीं" },
+  "avail.awaiting": { en: "Availability not confirmed", hi: "उपलब्धता की पुष्टि नहीं" },
+  "avail.outdated": { en: "Needs reconfirmation", hi: "दोबारा पुष्टि ज़रूरी" },
+  "avail.notListed": { en: "Not listed", hi: "सूची में नहीं" },
+  "avail.explain.confirmed": {
+    en: "The centre confirmed this test is available today.",
+    hi: "सेंटर ने पुष्टि की है कि यह जाँच आज उपलब्ध है।",
+  },
+  "avail.explain.unavailable": {
+    en: "Reported as not available right now.",
+    hi: "अभी यह जाँच उपलब्ध नहीं बताई गई है।",
+  },
+  "avail.explain.awaiting": {
+    en: "Listed at this centre, but availability has not been confirmed. Call before you go.",
+    hi: "यहाँ सूचीबद्ध है, पर आज की उपलब्धता की पुष्टि नहीं हुई है। जाने से पहले कॉल करें।",
+  },
+  "avail.explain.outdated": {
+    en: "Last update is too old to show as confirmed. Call to confirm before you go.",
+    hi: "पिछली जानकारी पुरानी है, इसे पक्की उपलब्धता न मानें। जाने से पहले कॉल कर पुष्टि करें।",
+  },
+  "avail.explain.notListed": {
+    en: "This centre has not listed this test.",
+    hi: "इस सेंटर ने यह जाँच सूचीबद्ध नहीं की है।",
+  },
 } satisfies Record<string, Record<Language, string>>;
 
 export type DictKey = keyof typeof dict;

@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Clock3, AlertCircle, HelpCircle } from "lucide-react";
+import { Check, Clock3, AlertCircle, HelpCircle, MinusCircle } from "lucide-react";
 import { Button, ButtonLink } from "@/components/shared/Button";
-import { Signal } from "@/components/shared/Badge";
+import { Signal, StatusBadge } from "@/components/shared/Badge";
 import { TrustScoreTile } from "@/components/shared/Misc";
 import { useToast } from "@/components/shared/Toast";
 import type { CentreResult } from "@/lib/api";
 import { cn, formatDate, formatMoney, formatTime, relativePast } from "@/lib/format";
+import { useT } from "@/lib/i18n";
+import { getAvailabilityMeta, verificationStatus } from "@/lib/status";
 
 function closesAt(hours: string) {
   const end = hours.split("–")[1]?.trim();
@@ -17,49 +19,78 @@ function closesAt(hours: string) {
 /** One centre in search results. Availability is shown as the centre or team last reported it, never assumed. */
 export function CentreCard({
   c,
+  testCode,
   selected,
   onSelect,
   bookHref,
   hiddenReason,
 }: {
   c: CentreResult;
+  testCode?: string;
   selected?: boolean;
   onSelect?: () => void;
   bookHref?: string;
   hiddenReason?: string;
 }) {
   const toast = useToast();
+  const { t } = useT();
   const o = c.offering;
   const price = o ? ` · ${formatMoney(o.price)}` : "";
   const muted = Boolean(hiddenReason);
+  const availMeta = o ? getAvailabilityMeta(o.availability) : testCode ? getAvailabilityMeta(null) : undefined;
 
   let signal = null;
-  if (muted) {
-    signal = <p className="text-[13px] font-semibold leading-snug text-danger">{hiddenReason}</p>;
-  } else if (o?.availability === "confirmed") {
+  if (o?.availability === "confirmed") {
     signal = (
       <Signal tone="teal" icon={<Check className="size-4" strokeWidth={2.5} />}>
-        Running today · {o.updatedBy === "verification-team" ? "checked by our team" : "centre updated"} {formatTime(o.updatedAt)}
+        {t(availMeta!.labelKey)} · {o.updatedBy === "verification-team" ? "checked by our team" : "centre updated"} {formatTime(o.updatedAt)}
       </Signal>
     );
   } else if (o?.availability === "awaiting") {
     signal = (
       <Signal tone="amber" icon={<Clock3 className="size-4" />}>
-        Listed · not confirmed today
+        {t(availMeta!.labelKey)} · last updated {relativePast(o.updatedAt)}
       </Signal>
     );
   } else if (o?.availability === "unavailable") {
     signal = (
       <Signal tone="danger" icon={<AlertCircle className="size-4" />}>
-        Not running · reported {relativePast(o.updatedAt)}
+        {t(availMeta!.labelKey)} · reported {relativePast(o.updatedAt)}
       </Signal>
     );
   } else if (o?.availability === "outdated") {
     signal = (
       <Signal tone="neutral" icon={<HelpCircle className="size-4" />}>
-        Verification outdated · last update {relativePast(o.updatedAt)}
+        {t(availMeta!.labelKey)} · last update {relativePast(o.updatedAt)}
       </Signal>
     );
+  } else if (testCode) {
+    signal = (
+      <Signal tone="neutral" icon={<MinusCircle className="size-4" />}>
+        {t(availMeta!.labelKey)}
+      </Signal>
+    );
+  } else {
+    const availableCount = c.offerings.filter((x) => x.availability === "confirmed").length;
+    if (availableCount > 0) {
+      signal = (
+        <Signal tone="teal" icon={<Check className="size-4" strokeWidth={2.5} />}>
+          {availableCount} of {c.offerings.length} tests {t("avail.confirmed").toLowerCase()}
+        </Signal>
+      );
+    } else if (c.offerings.length > 0) {
+      signal = (
+        <Signal tone="amber" icon={<Clock3 className="size-4" />}>
+          {c.offerings.length} tests listed · {t("avail.awaiting")}
+        </Signal>
+      );
+    } else {
+      signal = (
+        <Signal tone="neutral" icon={<MinusCircle className="size-4" />}>
+          {t("avail.notListed")}
+        </Signal>
+      );
+    }
   }
 
   return (
@@ -75,7 +106,11 @@ export function CentreCard({
       <div className={cn("flex gap-4 sm:block", muted && "opacity-80")}>
         <TrustScoreTile score={c.trustScore} />
         <div className="min-w-0 sm:hidden">
-          <h3 className="heading text-[21px]">{c.name}</h3>
+          <h3 className="heading text-[21px]">
+            <Link href={`/patient/centres/${c.id}`} onClick={(e) => e.stopPropagation()} className="hover:underline hover:underline-offset-4">
+              {c.name}
+            </Link>
+          </h3>
           <div className="mt-1 text-[13px] text-ink-2">
             {c.distanceKm} km · {c.ownership === "government" ? "Government" : "Private"}
             {price}
@@ -83,16 +118,20 @@ export function CentreCard({
         </div>
       </div>
       <div className="min-w-0">
-        <h3 className={cn("heading hidden text-[22px] sm:block", muted && "text-ink-2")}>
-          <Link href={`/patient/centres/${c.id}`} onClick={(e) => e.stopPropagation()} className="hover:underline hover:underline-offset-4">
-            {c.name}
-          </Link>
-        </h3>
+        <div className="hidden flex-wrap items-center gap-2 sm:flex">
+          <h3 className={cn("heading text-[22px]", muted && "text-ink-2")}>
+            <Link href={`/patient/centres/${c.id}`} onClick={(e) => e.stopPropagation()} className="hover:underline hover:underline-offset-4">
+              {c.name}
+            </Link>
+          </h3>
+          <StatusBadge meta={verificationStatus[c.verificationStatus]} />
+        </div>
         <div className="mt-1 hidden text-[13px] text-ink-2 sm:block">
           {c.distanceKm} km · {c.ownership === "government" ? "Government" : "Private"}
           {price}
           {!muted && ` · ${closesAt(c.hours)}`}
         </div>
+        {muted && <p className="mt-2 text-[13px] font-semibold leading-snug text-danger">{hiddenReason}</p>}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5">
           {signal}
           {!muted && (
@@ -117,6 +156,14 @@ export function CentreCard({
               Call centre
             </a>
           </>
+        ) : !testCode ? (
+          <ButtonLink href={`/patient/centres/${c.id}`} variant="secondary" arrow size="md" className="sm:w-full">
+            View tests
+          </ButtonLink>
+        ) : !o ? (
+          <ButtonLink href={`/patient/centres/${c.id}`} variant="secondary" size="md" className="sm:w-full">
+            View centre
+          </ButtonLink>
         ) : (
           <Button
             variant="secondary"

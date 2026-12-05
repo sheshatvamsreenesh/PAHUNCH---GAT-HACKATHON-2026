@@ -11,10 +11,12 @@ import { PageHeader, Panel, SectionHeading, SplitLayout } from "@/components/sha
 import { useQuery } from "@/hooks/useQuery";
 import { patientApi } from "@/lib/api";
 import { formatDate, formatMoney, relativePast } from "@/lib/format";
-import { availabilityStatus, verificationStatus } from "@/lib/status";
+import { useT } from "@/lib/i18n";
+import { getAvailabilityMeta, verificationStatus } from "@/lib/status";
 
 export default function CentreDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { t } = useT();
   const q = useQuery(() => patientApi.getCentreForPatient(id), [id]);
 
   return (
@@ -23,6 +25,29 @@ export default function CentreDetailPage() {
         {(d) => {
           const c = d.centre;
           const task = d.openTasks[0];
+          const prescribedSet = new Set(d.myPrescribedTestCodes ?? []);
+          const offeringMap = new Map(d.offerings.map((o) => [o.testCode, o]));
+          const allTestCodes = [
+            ...(d.allTests ?? []).map((test) => test.code),
+            ...d.offerings.filter((o) => !(d.allTests ?? []).some((test) => test.code === o.testCode)).map((o) => o.testCode),
+          ];
+          const tableRows = allTestCodes
+            .map((code) => {
+              const offering = offeringMap.get(code);
+              const test = offering?.test ?? d.allTests.find((x) => x.code === code)!;
+              return {
+                testCode: code,
+                test,
+                offering,
+                isPrescribed: prescribedSet.has(code),
+              };
+            })
+            .sort((a, b) => {
+              if (a.isPrescribed !== b.isPrescribed) return a.isPrescribed ? -1 : 1;
+              if (Boolean(a.offering) !== Boolean(b.offering)) return a.offering ? -1 : 1;
+              return 0;
+            });
+
           return (
             <>
               <PageHeader
@@ -54,30 +79,49 @@ export default function CentreDetailPage() {
                 main={
                   <div className="space-y-12">
                     <section>
-                      <SectionHeading title="Tests at this centre" kicker="Availability as last reported. We never show old information as live." />
+                      <SectionHeading title="Tests at this centre" kicker="Availability as last reported. Outdated listings need reconfirmation; unlisted tests are shown as not listed." />
                       <DataTable
                         minWidth={560}
-                        rows={d.offerings}
+                        rows={tableRows}
                         rowKey={(o) => o.testCode}
                         columns={[
-                          { key: "test", header: "Test", render: (o) => <span className="font-semibold">{o.test.name}</span> },
-                          { key: "price", header: "Price", render: (o) => formatMoney(o.price) },
+                          {
+                            key: "test",
+                            header: "Test",
+                            render: (o) => (
+                              <span className="font-semibold">
+                                {o.test.name}
+                                {o.isPrescribed && (
+                                  <span className="ml-2 inline-block bg-amber-soft px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+                                    Your test
+                                  </span>
+                                )}
+                              </span>
+                            ),
+                          },
+                          { key: "price", header: "Price", render: (o) => (o.offering ? formatMoney(o.offering.price) : <span className="text-muted">—</span>) },
                           {
                             key: "avail",
-                            header: "Today",
-                            render: (o) => <StatusBadge meta={availabilityStatus[o.availability]} />,
+                            header: "Availability",
+                            render: (o) => {
+                              const meta = getAvailabilityMeta(o.offering?.availability);
+                              return <StatusBadge tone={meta.tone} label={t(meta.labelKey)} />;
+                            },
                           },
                           {
                             key: "upd",
                             header: "Last update",
-                            render: (o) => (
-                              <span className="text-[13px] text-ink-2">
-                                {relativePast(o.updatedAt)}
-                                <span className="block text-[12px] text-muted">
-                                  by {o.updatedBy === "centre" ? "centre" : o.updatedBy === "verification-team" ? "our team" : "patient reports"}
+                            render: (o) =>
+                              o.offering ? (
+                                <span className="text-[13px] text-ink-2">
+                                  {relativePast(o.offering.updatedAt)}
+                                  <span className="block text-[12px] text-muted">
+                                    by {o.offering.updatedBy === "centre" ? "centre" : o.offering.updatedBy === "verification-team" ? "our team" : "patient reports"}
+                                  </span>
                                 </span>
-                              </span>
-                            ),
+                              ) : (
+                                <span className="text-[12px] text-muted">No offering record</span>
+                              ),
                           },
                         ]}
                       />
@@ -120,6 +164,7 @@ export default function CentreDetailPage() {
                     <div className="flex items-start gap-4">
                       <TrustScoreTile score={c.trustScore} size="lg" />
                       <div className="pt-1 text-[13px] leading-relaxed text-ink-2">
+                        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Centre verification</div>
                         <StatusBadge meta={verificationStatus[c.verificationStatus]} />
                         <p className="mt-2">
                           {c.lastVisit ? <>Our team visited on {formatDate(c.lastVisit, "day-month-year")}.</> : "Our team has not visited yet."}

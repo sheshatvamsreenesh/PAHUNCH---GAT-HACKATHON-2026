@@ -33,12 +33,75 @@ export const testStatus: Record<TestStatus, StatusMeta> = {
   "report-uploaded": { label: "Report uploaded", labelHi: "रिपोर्ट आई", tone: "teal" },
 };
 
-export const availabilityStatus: Record<AvailabilityStatus, StatusMeta & { explain: string }> = {
-  confirmed: { label: "Confirmed today", labelHi: "आज उपलब्ध", tone: "teal", explain: "The centre confirmed this test is running today." },
-  awaiting: { label: "Awaiting confirmation", labelHi: "पुष्टि बाकी", tone: "amber", explain: "Listed, but the centre has not confirmed today. Call before you go." },
-  unavailable: { label: "Unavailable", labelHi: "उपलब्ध नहीं", tone: "danger", explain: "Not running right now." },
-  outdated: { label: "Verification outdated", labelHi: "जानकारी पुरानी", tone: "neutral", explain: "Last update is too old to show as live. Call before you go." },
+export interface AvailabilityMeta extends StatusMeta {
+  key: AvailabilityStatus | "not-listed";
+  labelKey: "avail.confirmed" | "avail.unavailable" | "avail.awaiting" | "avail.outdated" | "avail.notListed";
+  explain: string;
+  explainKey:
+    | "avail.explain.confirmed"
+    | "avail.explain.unavailable"
+    | "avail.explain.awaiting"
+    | "avail.explain.outdated"
+    | "avail.explain.notListed";
+}
+
+export const availabilityStatus: Record<AvailabilityStatus, AvailabilityMeta> = {
+  confirmed: {
+    key: "confirmed",
+    label: "Available",
+    labelHi: "उपलब्ध",
+    labelKey: "avail.confirmed",
+    tone: "teal",
+    explain: "The centre confirmed this test is available today.",
+    explainKey: "avail.explain.confirmed",
+  },
+  unavailable: {
+    key: "unavailable",
+    label: "Not available",
+    labelHi: "उपलब्ध नहीं",
+    labelKey: "avail.unavailable",
+    tone: "danger",
+    explain: "Reported as not available right now.",
+    explainKey: "avail.explain.unavailable",
+  },
+  awaiting: {
+    key: "awaiting",
+    label: "Availability not confirmed",
+    labelHi: "उपलब्धता की पुष्टि नहीं",
+    labelKey: "avail.awaiting",
+    tone: "amber",
+    explain: "Listed at this centre, but availability has not been confirmed. Call before you go.",
+    explainKey: "avail.explain.awaiting",
+  },
+  outdated: {
+    key: "outdated",
+    label: "Needs reconfirmation",
+    labelHi: "दोबारा पुष्टि ज़रूरी",
+    labelKey: "avail.outdated",
+    tone: "neutral",
+    explain: "Last update is too old to show as confirmed. Call to confirm before you go.",
+    explainKey: "avail.explain.outdated",
+  },
 };
+
+export const notListedAvailabilityStatus: AvailabilityMeta = {
+  key: "not-listed",
+  label: "Not listed",
+  labelHi: "सूची में नहीं",
+  labelKey: "avail.notListed",
+  tone: "neutral",
+  explain: "This centre has not listed this test.",
+  explainKey: "avail.explain.notListed",
+};
+
+/**
+ * Resolve patient-facing availability metadata from a backend offering status.
+ * Missing offerings return "Not listed" rather than assuming unavailable.
+ */
+export function getAvailabilityMeta(status?: AvailabilityStatus | null): AvailabilityMeta {
+  if (!status) return notListedAvailabilityStatus;
+  return availabilityStatus[status] ?? notListedAvailabilityStatus;
+}
 
 export const bookingStatus: Record<BookingStatus, StatusMeta> = {
   requested: { label: "Requested", tone: "purple" },

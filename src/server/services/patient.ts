@@ -163,7 +163,7 @@ export function searchCentres(params: CentreSearchParams) {
         distanceKm: distanceKm(patient.mapPos, c.mapPos),
         offering: params.testCode ? c.offerings.find((o) => o.testCode === params.testCode) : undefined,
       }))
-      .filter((c) => (params.testCode ? Boolean(c.offering) : true))
+      .filter((c) => (params.testCode ? (Boolean(c.offering) || (Boolean(q) && !params.availableTodayOnly)) : true))
       .filter((c) => (params.maxDistanceKm ? c.distanceKm <= params.maxDistanceKm : true))
       .filter((c) => (params.ownership && params.ownership !== "all" ? c.ownership === params.ownership : true))
       .filter((c) =>
@@ -181,14 +181,21 @@ export function searchCentres(params: CentreSearchParams) {
     const hiddenReason = (c: CentreResult): string | undefined => {
       if (c.hiddenFromAvailableToday) return c.hiddenReason ?? "Hidden while our team checks reports from patients.";
       if (!c.openToday) return "Closed today.";
-      if (c.offering?.availability === "unavailable") return "Not running right now, as reported to us.";
-      if (c.offering?.availability === "outdated") return "Last update is too old to show as live. Call before you go.";
-      if (c.verificationStatus === "pending") return "New centre. Our team has not visited yet.";
+      if (params.testCode && !c.offering) return "This test is not listed at this centre.";
+      if (c.offering?.availability === "unavailable") return "Not available right now, as reported to us.";
+      if (c.offering?.availability === "outdated") return "Needs reconfirmation — last update is too old to show as confirmed.";
+      if (c.verificationStatus === "pending") return "Centre verification pending — our team has not visited yet.";
       return undefined;
     };
 
     const rank = (r: CentreResult) =>
-      r.offering?.availability === "confirmed" && !r.hiddenFromAvailableToday ? 0 : r.offering?.availability === "awaiting" ? 1 : 2;
+      r.offering?.availability === "confirmed" && !r.hiddenFromAvailableToday
+        ? 0
+        : r.offering?.availability === "awaiting"
+          ? 1
+          : r.offering
+            ? 2
+            : 3;
     const order = (a: CentreResult, b: CentreResult) =>
       rank(a) - rank(b) || b.trustScore - a.trustScore || a.distanceKm - b.distanceKm;
 
@@ -214,15 +221,18 @@ export function getCentreForPatient(centreId: string) {
     const db = readDb();
     const centre = centreById(db, centreId);
     if (!centre) return null;
+    const tests = myTests(db);
     return {
       centre: { ...centre, distanceKm: distanceKm(me(db).mapPos, centre.mapPos) },
       offerings: centre.offerings.map((o) => ({ ...o, test: testByCode(db, o.testCode) })),
+      allTests: db.testTypes,
+      myPrescribedTestCodes: tests.filter((t) => !isTestDone(t)).map((t) => t.testCode),
       reviews: db.reviews.filter((r) => r.centreId === centreId).sort((a, b) => b.date.localeCompare(a.date)),
       lastRecord: db.verificationRecords
         .filter((r) => r.centreId === centreId)
         .sort((a, b) => b.visitDate.localeCompare(a.visitDate))[0],
       trustModel: db.trustScoreModel,
-      openTasks: myTests(db).filter(
+      openTasks: tests.filter(
         (t) =>
           t.status === "not-booked" &&
           centre.offerings.some(

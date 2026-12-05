@@ -16,11 +16,13 @@ import { useToast } from "@/components/shared/Toast";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { patientApi } from "@/lib/api";
 import type { Booking } from "@/types";
-import { cn, formatDate, formatMoney, formatTime } from "@/lib/format";
-import { availabilityStatus } from "@/lib/status";
+import { cn, formatDate, formatMoney, formatTime, relativePast } from "@/lib/format";
+import { useT } from "@/lib/i18n";
+import { getAvailabilityMeta } from "@/lib/status";
 
 export default function BookingPage() {
   const { id } = useParams<{ id: string }>();
+  const { t: tr } = useT();
   const sp = useSearchParams();
   const [forId, setForId] = useState(sp.get("for") ?? undefined);
   const q = useQuery(() => patientApi.getBookingContext(id, forId, sp.get("test") ?? undefined), [id, forId]);
@@ -118,16 +120,21 @@ export default function BookingPage() {
           }
 
           if (!t || !d.offering) {
+            const notListedMeta = getAvailabilityMeta(null);
             return (
               <EmptyState
-                title="Nothing to book here"
-                body={`${c.name} does not offer any test that is waiting to be booked in your plan.`}
+                title={t ? `${t.test.name} is not listed here` : "Nothing to book here"}
+                body={
+                  t
+                    ? `${c.name} does not have an offering record for ${t.test.name} (${tr(notListedMeta.labelKey)}).`
+                    : `${c.name} does not offer any test that is waiting to be booked in your plan.`
+                }
                 action={<ButtonLink href="/patient/centres">Find another centre</ButtonLink>}
               />
             );
           }
 
-          const availability = availabilityStatus[d.offering.availability];
+          const availability = getAvailabilityMeta(d.offering.availability);
           const canBook = d.offering.availability === "confirmed" || d.offering.availability === "awaiting";
 
           return (
@@ -229,7 +236,11 @@ export default function BookingPage() {
                       ]}
                     />
                     {!canBook && (
-                      <p className="mt-4 text-sm font-semibold text-danger">This test is not available here right now. Please choose another centre.</p>
+                      <p className="mt-4 text-sm font-semibold text-danger">
+                        {d.offering.availability === "outdated"
+                          ? "Availability needs reconfirmation before booking. Please call the centre or choose another centre."
+                          : "This test is not available here right now. Please choose another centre."}
+                      </p>
                     )}
                     <div className="mt-6 flex flex-wrap items-center gap-4">
                       <Button
@@ -274,8 +285,10 @@ export default function BookingPage() {
                       </div>
                     </div>
                     <div className="mt-4">
-                      <StatusBadge meta={availability} />
-                      <p className="mt-2 text-[12px] text-muted">{availability.explain}</p>
+                      <StatusBadge tone={availability.tone} label={tr(availability.labelKey)} />
+                      <p className="mt-2 text-[12px] text-muted">
+                        {tr(availability.explainKey)} Last update {relativePast(d.offering.updatedAt)}.
+                      </p>
                     </div>
                   </Panel>
                   <div className="flex items-center gap-4 bg-amber p-4">

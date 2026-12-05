@@ -76,7 +76,7 @@ export default function CentresDirectory() {
                   <span className="text-[13px]">
                     {c.offerings.length}
                     <span className="block text-[12px] text-muted">
-                      {c.offerings.filter((o) => o.availability === "confirmed").length} confirmed today
+                      {c.offerings.filter((o) => o.availability === "confirmed").length} available
                     </span>
                   </span>
                 ),
