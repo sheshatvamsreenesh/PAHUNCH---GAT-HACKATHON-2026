@@ -21,6 +21,7 @@ import type {
   VerificationVisit,
 } from "@/types";
 import { daysFromToday, today } from "@/lib/format";
+import { haversineKm } from "@/lib/geo";
 import type { DemoDB } from "./store";
 
 export interface CentreSummary extends DiagnosticCentre {
@@ -91,9 +92,25 @@ export function computeTrustScore(centre: DiagnosticCentre, model: TrustScoreMod
   return Math.round((total * 100) / weightSum);
 }
 
-/** Demo map units → km. Real build: haversine on lat/lng, or PostGIS. */
-export function distanceKm(a: { x: number; y: number }, b: { x: number; y: number }) {
-  return Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 3.5) / 10;
+export interface GeoPoint {
+  x: number;
+  y: number;
+  lat?: number;
+  lng?: number;
+}
+
+/** Real Haversine distance when lat/lng are present; falls back to demo map coordinates only if missing. */
+export function distanceKm(
+  a: { x?: number; y?: number; lat?: number; lng?: number },
+  b: { x?: number; y?: number; lat?: number; lng?: number },
+) {
+  if (typeof a.lat === "number" && typeof a.lng === "number" && typeof b.lat === "number" && typeof b.lng === "number") {
+    return haversineKm({ lat: a.lat, lng: a.lng }, { lat: b.lat, lng: b.lng });
+  }
+  if (typeof a.x === "number" && typeof a.y === "number" && typeof b.x === "number" && typeof b.y === "number") {
+    return Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 3.5) / 10;
+  }
+  return 0;
 }
 
 export function testByCode(db: DemoDB, code: string): TestType {

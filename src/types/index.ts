@@ -72,6 +72,8 @@ export interface Patient {
   caregiver?: Caregiver;
   /** Position on the demo map (0–100). Real build: lat/lng from address. */
   mapPos: { x: number; y: number };
+  lat?: number;
+  lng?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -207,6 +209,8 @@ export interface DiagnosticCentre {
   hours: string;
   openToday: boolean;
   mapPos: { x: number; y: number };
+  lat?: number;
+  lng?: number;
   offerings: CentreTestOffering[];
   verificationStatus: VerificationStatus;
   lastVisit?: ISODate;
@@ -442,6 +446,33 @@ export interface CentreSearchParams {
   maxDistanceKm?: number;
   ownership?: CentreOwnership | "all";
   availableTodayOnly?: boolean;
+  userLat?: number;
+  userLng?: number;
+}
+
+export interface ExternalFacility {
+  id: string;
+  osmType: "node" | "way" | "relation";
+  osmId: number;
+  name: string;
+  category: string;
+  address?: string;
+  phone?: string;
+  hours?: string;
+  lat: number;
+  lng: number;
+  distanceKm: number;
+  osmUrl: string;
+  source: "openstreetmap";
+  verifiedByPahunch: false;
+}
+
+export interface GeocodeResult {
+  id: string;
+  displayName: string;
+  lat: number;
+  lng: number;
+  type: string;
 }
 
 export interface NewComplaintInput {

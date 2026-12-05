@@ -27,6 +27,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "7 AM – 7 PM",
     openToday: true,
     mapPos: { x: 50, y: 48 },
+    lat: 26.1209,
+    lng: 85.3647,
     offerings: [
       o("CBC", 250, "confirmed", TODAY_AM),
       o("FBS", 80, "confirmed", TODAY_AM),
@@ -68,6 +70,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "8 AM – 2 PM",
     openToday: true,
     mapPos: { x: 22, y: 33 },
+    lat: 26.2015,
+    lng: 85.2914,
     offerings: [
       o("CBC", 0, "confirmed", TODAY_EARLY),
       o("FBS", 0, "confirmed", TODAY_EARLY),
@@ -107,6 +111,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "8 AM – 2 PM",
     openToday: true,
     mapPos: { x: 44, y: 59.5 },
+    lat: 26.0772,
+    lng: 85.4058,
     offerings: [
       o("CBC", 0, "confirmed", TODAY_EARLY),
       o("FBS", 0, "confirmed", TODAY_EARLY),
@@ -145,6 +151,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "6:30 AM – 8 PM",
     openToday: true,
     mapPos: { x: 48, y: 49 },
+    lat: 26.1292,
+    lng: 85.3526,
     offerings: [
       o("CBC", 220, "confirmed", TODAY_AM),
       o("FBS", 70, "confirmed", TODAY_AM),
@@ -184,6 +192,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "8 AM – 4 PM",
     openToday: true,
     mapPos: { x: 54, y: 45 },
+    lat: 26.1225,
+    lng: 85.3665,
     offerings: [
       o("CBC", 0, "confirmed", TODAY_EARLY),
       o("FBS", 0, "confirmed", TODAY_EARLY),
@@ -227,6 +237,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "8 AM – 9 PM",
     openToday: true,
     mapPos: { x: 60, y: 46 },
+    lat: 26.1216,
+    lng: 85.3834,
     offerings: [
       o("CXR", 400, "confirmed", TODAY_AM),
       o("ECG", 250, "confirmed", TODAY_AM),
@@ -262,6 +274,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "7 AM – 6 PM",
     openToday: true,
     mapPos: { x: 8, y: 0 },
+    lat: 26.2562,
+    lng: 85.1667,
     offerings: [
       o("CBC", 350, "confirmed", YESTERDAY),
       o("FBS", 100, "confirmed", YESTERDAY),
@@ -298,6 +312,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "8 AM – 2 PM",
     openToday: true,
     mapPos: { x: 78, y: 75 },
+    lat: 26.1656,
+    lng: 85.4902,
     offerings: [
       o("CBC", 0, "confirmed", YESTERDAY),
       o("FBS", 0, "unavailable", TODAY_EARLY, "patient-reports"),
@@ -333,6 +349,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "8 AM – 2 PM",
     openToday: false,
     mapPos: { x: 95, y: 10 },
+    lat: 26.0504,
+    lng: 85.1342,
     offerings: [
       o("CBC", 0, "confirmed", YESTERDAY),
       o("FBS", 0, "confirmed", YESTERDAY),
@@ -370,6 +388,8 @@ export const centres: DiagnosticCentre[] = [
     hours: "7 AM – 7 PM",
     openToday: true,
     mapPos: { x: 90, y: 70 },
+    lat: 25.9922,
+    lng: 85.3775,
     offerings: [
       o("CBC", 200, "awaiting", YESTERDAY),
       o("FBS", 60, "awaiting", YESTERDAY),

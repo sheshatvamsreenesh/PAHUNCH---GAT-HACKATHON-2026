@@ -21,6 +21,8 @@ export const patients: Patient[] = [
     followUpStatus: "due-soon",
     caregiver: { name: "Suresh Kumar", relation: "Son", phone: "+91 98350 41126", notifications: true },
     mapPos: { x: 40, y: 55 },
+    lat: 26.0885,
+    lng: 85.3915,
   },
   {
     id: "p-sunita",
@@ -41,6 +43,8 @@ export const patients: Patient[] = [
     followUpStatus: "overdue",
     caregiver: { name: "Manoj Ram", relation: "Husband", phone: "+91 97710 30499", notifications: false },
     mapPos: { x: 92, y: 12 },
+    lat: 26.052,
+    lng: 85.139,
   },
   {
     id: "p-irfan",
@@ -60,6 +64,8 @@ export const patients: Patient[] = [
     diagnosis: "Unstable angina",
     followUpStatus: "on-track",
     mapPos: { x: 24, y: 34 },
+    lat: 26.202,
+    lng: 85.293,
   },
   {
     id: "p-geeta",
@@ -78,6 +84,8 @@ export const patients: Patient[] = [
     diagnosis: "Hypothyroidism with anaemia",
     followUpStatus: "on-track",
     mapPos: { x: 76, y: 76 },
+    lat: 26.163,
+    lng: 85.485,
   },
   {
     id: "p-rajesh",
@@ -98,6 +106,8 @@ export const patients: Patient[] = [
     followUpStatus: "overdue",
     caregiver: { name: "Anita Devi", relation: "Wife", phone: "+91 99340 11811", notifications: true },
     mapPos: { x: 9, y: 4 },
+    lat: 26.254,
+    lng: 85.171,
   },
   {
     id: "p-kavita",
@@ -117,6 +127,8 @@ export const patients: Patient[] = [
     followUpStatus: "on-track",
     caregiver: { name: "Ravi Sahni", relation: "Husband", phone: "+91 62040 55101", notifications: true },
     mapPos: { x: 62, y: 20 },
+    lat: 26.27,
+    lng: 85.39,
   },
   {
     id: "p-ashok",
@@ -137,6 +149,8 @@ export const patients: Patient[] = [
     followUpStatus: "due-soon",
     caregiver: { name: "Pankaj Rai", relation: "Son", phone: "+91 94700 88299", notifications: true },
     mapPos: { x: 88, y: 68 },
+    lat: 25.995,
+    lng: 85.381,
   },
   {
     id: "p-nazia",
@@ -155,6 +169,8 @@ export const patients: Patient[] = [
     diagnosis: "Dengue fever, recovering",
     followUpStatus: "completed",
     mapPos: { x: 70, y: 40 },
+    lat: 26.134,
+    lng: 85.276,
   },
   {
     id: "p-bindeshwar",
@@ -174,6 +190,8 @@ export const patients: Patient[] = [
     followUpStatus: "overdue",
     caregiver: { name: "Sunil Mahto", relation: "Son", phone: "+91 96610 40011", notifications: false },
     mapPos: { x: 4, y: 20 },
+    lat: 26.092,
+    lng: 85.075,
   },
   {
     id: "p-pooja",
@@ -192,6 +210,8 @@ export const patients: Patient[] = [
     diagnosis: "Typhoid fever",
     followUpStatus: "on-track",
     mapPos: { x: 82, y: 90 },
+    lat: 25.995,
+    lng: 85.568,
   },
   {
     id: "p-rampravesh",
@@ -210,6 +230,8 @@ export const patients: Patient[] = [
     diagnosis: "Hypertension; transient ischaemic attack",
     followUpStatus: "overdue",
     mapPos: { x: 96, y: 96 },
+    lat: 26.322,
+    lng: 85.534,
   },
   {
     id: "p-lalita",
@@ -228,5 +250,7 @@ export const patients: Patient[] = [
     diagnosis: "Post-operative review after hysterectomy",
     followUpStatus: "completed",
     mapPos: { x: 50, y: 92 },
+    lat: 26.178,
+    lng: 85.622,
   },
 ];

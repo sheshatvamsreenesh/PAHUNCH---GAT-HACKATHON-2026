@@ -41,7 +41,7 @@ function nearbyCentresFor(db: DemoDB, testCode: string) {
       (o.availability === "confirmed" || o.availability === "awaiting") &&
       !c.hiddenFromAvailableToday &&
       c.verificationStatus !== "pending" &&
-      distanceKm(patient.mapPos, c.mapPos) <= NEARBY_KM
+      distanceKm({ ...patient.mapPos, lat: patient.lat, lng: patient.lng }, { ...c.mapPos, lat: c.lat, lng: c.lng }) <= NEARBY_KM
     );
   }).length;
 }
@@ -94,7 +94,7 @@ export function getPatientDashboard() {
           date: t.booking!.date,
           time: t.booking!.time,
           title: t.test.name,
-          detail: t.centre ? `${t.centre.name}, ${distanceKm(patient.mapPos, t.centre.mapPos)} km` : "",
+          detail: t.centre ? `${t.centre.name}, ${distanceKm({ ...patient.mapPos, lat: patient.lat, lng: patient.lng }, { ...t.centre.mapPos, lat: t.centre.lat, lng: t.centre.lng })} km` : "",
           kind: "booking" as const,
           status: t.booking!.status === "confirmed" ? ("confirmed" as const) : ("requested" as const),
           note: t.test.fastingHours ? `Fast for ${t.test.fastingHours} hours before` : undefined,
@@ -156,11 +156,15 @@ export function searchCentres(params: CentreSearchParams) {
   return respond(() => {
     const db = readDb();
     const patient = me(db);
+    const hasCustomCoords = typeof params.userLat === "number" && typeof params.userLng === "number" && Number.isFinite(params.userLat) && Number.isFinite(params.userLng);
+    const origin = hasCustomCoords
+      ? { lat: params.userLat!, lng: params.userLng! }
+      : { ...patient.mapPos, lat: patient.lat, lng: patient.lng };
     const q = params.query?.trim().toLowerCase();
     const candidates: CentreResult[] = db.centres
       .map((c) => ({
         ...centreSummary(db, c),
-        distanceKm: distanceKm(patient.mapPos, c.mapPos),
+        distanceKm: distanceKm(origin, { ...c.mapPos, lat: c.lat, lng: c.lng }),
         offering: params.testCode ? c.offerings.find((o) => o.testCode === params.testCode) : undefined,
       }))
       .filter((c) => (params.testCode ? (Boolean(c.offering) || (Boolean(q) && !params.availableTodayOnly)) : true))
@@ -199,9 +203,16 @@ export function searchCentres(params: CentreSearchParams) {
     const order = (a: CentreResult, b: CentreResult) =>
       rank(a) - rank(b) || b.trustScore - a.trustScore || a.distanceKm - b.distanceKm;
 
+    const patientCoords =
+      hasCustomCoords
+        ? { lat: params.userLat!, lng: params.userLng! }
+        : typeof patient.lat === "number" && typeof patient.lng === "number"
+          ? { lat: patient.lat, lng: patient.lng }
+          : undefined;
+
     const none: (CentreResult & { reason: string })[] = [];
     if (!params.availableTodayOnly) {
-      return { results: candidates.sort(order), hidden: none, patientPos: patient.mapPos, patientArea: patient.block };
+      return { results: candidates.sort(order), hidden: none, patientPos: patient.mapPos, patientCoords, patientArea: patient.block };
     }
     return {
       results: candidates.filter((c) => !hiddenReason(c)).sort(order),
@@ -210,6 +221,7 @@ export function searchCentres(params: CentreSearchParams) {
         .map((c) => ({ ...c, reason: hiddenReason(c)! }))
         .sort((a, b) => a.distanceKm - b.distanceKm),
       patientPos: patient.mapPos,
+      patientCoords,
       patientArea: patient.block,
     };
   });
@@ -222,8 +234,12 @@ export function getCentreForPatient(centreId: string) {
     const centre = centreById(db, centreId);
     if (!centre) return null;
     const tests = myTests(db);
+    const patient = me(db);
     return {
-      centre: { ...centre, distanceKm: distanceKm(me(db).mapPos, centre.mapPos) },
+      centre: {
+        ...centre,
+        distanceKm: distanceKm({ ...patient.mapPos, lat: patient.lat, lng: patient.lng }, { ...centre.mapPos, lat: centre.lat, lng: centre.lng }),
+      },
       offerings: centre.offerings.map((o) => ({ ...o, test: testByCode(db, o.testCode) })),
       allTests: db.testTypes,
       myPrescribedTestCodes: tests.filter((t) => !isTestDone(t)).map((t) => t.testCode),
@@ -275,8 +291,12 @@ export function getBookingContext(centreId: string, prescribedTestId?: string, t
       tests.find((t) => t.testCode === testCode && !isTestDone(t)) ??
       tests.find((t) => t.status === "not-booked" && centre.offerings.some((o) => o.testCode === t.testCode));
     const offering = prescribed ? centre.offerings.find((o) => o.testCode === prescribed.testCode) : undefined;
+    const patient = me(db);
     return {
-      centre: { ...centre, distanceKm: distanceKm(me(db).mapPos, centre.mapPos) },
+      centre: {
+        ...centre,
+        distanceKm: distanceKm({ ...patient.mapPos, lat: patient.lat, lng: patient.lng }, { ...centre.mapPos, lat: centre.lat, lng: centre.lng }),
+      },
       prescribed,
       offering,
       bookable: tests.filter((t) => t.status === "not-booked" && centre.offerings.some((o) => o.testCode === t.testCode)),
@@ -384,7 +404,11 @@ export function getMyFeedback() {
         .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)),
       reviews: db.reviews.filter((r) => r.author.startsWith(patient.name.split(" ")[0])),
       centres: db.centres
-        .map((c) => ({ ...centreSummary(db, c), visited: visited.has(c.id), distanceKm: distanceKm(patient.mapPos, c.mapPos) }))
+        .map((c) => ({
+          ...centreSummary(db, c),
+          visited: visited.has(c.id),
+          distanceKm: distanceKm({ ...patient.mapPos, lat: patient.lat, lng: patient.lng }, { ...c.mapPos, lat: c.lat, lng: c.lng }),
+        }))
         .sort((a, b) => Number(b.visited) - Number(a.visited) || a.distanceKm - b.distanceKm),
       testTypes: db.testTypes,
     };

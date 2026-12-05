@@ -10,6 +10,8 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import { centres as seedCentres } from "@/data/mock/centres";
+import { patients as seedPatients } from "@/data/mock/patients";
 import { seedIfEmpty } from "./seed";
 
 export const DB_PATH = path.resolve(/* turbopackIgnore: true */ process.env.DATABASE_PATH || "./data/pahunch.db");
@@ -48,7 +50,12 @@ const REFS: Record<string, string> = {
   doctor_id: "doctors(id)",
 };
 
-function migrate(db: Database.Database) {
+function hasColumn(db: Database.Database, table: string, column: string): boolean {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  return cols.some((c) => c.name === column);
+}
+
+export function migrate(db: Database.Database) {
   db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)`);
   const applied = new Set(db.prepare("SELECT version FROM schema_migrations").all().map((r) => (r as { version: number }).version));
 
@@ -97,6 +104,47 @@ function migrate(db: Database.Database) {
             created_at TEXT NOT NULL
           );
         `);
+      },
+    ],
+    [
+      2,
+      () => {
+        // Safe additive coordinate columns for real geographic distances while preserving all existing records.
+        for (const table of ["centres", "patients"] as const) {
+          if (!hasColumn(db, table, "lat")) db.exec(`ALTER TABLE ${table} ADD COLUMN lat REAL`);
+          if (!hasColumn(db, table, "lng")) db.exec(`ALTER TABLE ${table} ADD COLUMN lng REAL`);
+        }
+        db.exec(`CREATE INDEX IF NOT EXISTS idx_centres_lat_lng ON centres(lat, lng)`);
+
+        const centreCoords = new Map(seedCentres.map((c) => [c.id, { lat: c.lat, lng: c.lng }]));
+        const centreRows = db.prepare("SELECT id, data FROM centres").all() as { id: string; data: string }[];
+        const updateCentre = db.prepare("UPDATE centres SET lat = ?, lng = ?, data = ? WHERE id = ?");
+        for (const row of centreRows) {
+          const parsed = JSON.parse(row.data) as { lat?: number; lng?: number };
+          const fallback = centreCoords.get(row.id);
+          const lat = typeof parsed.lat === "number" ? parsed.lat : fallback?.lat ?? null;
+          const lng = typeof parsed.lng === "number" ? parsed.lng : fallback?.lng ?? null;
+          if (lat !== null && lng !== null) {
+            parsed.lat = lat;
+            parsed.lng = lng;
+            updateCentre.run(lat, lng, JSON.stringify(parsed), row.id);
+          }
+        }
+
+        const patientCoords = new Map(seedPatients.map((p) => [p.id, { lat: p.lat, lng: p.lng }]));
+        const patientRows = db.prepare("SELECT id, data FROM patients").all() as { id: string; data: string }[];
+        const updatePatient = db.prepare("UPDATE patients SET lat = ?, lng = ?, data = ? WHERE id = ?");
+        for (const row of patientRows) {
+          const parsed = JSON.parse(row.data) as { lat?: number; lng?: number };
+          const fallback = patientCoords.get(row.id);
+          const lat = typeof parsed.lat === "number" ? parsed.lat : fallback?.lat ?? null;
+          const lng = typeof parsed.lng === "number" ? parsed.lng : fallback?.lng ?? null;
+          if (lat !== null && lng !== null) {
+            parsed.lat = lat;
+            parsed.lng = lng;
+            updatePatient.run(lat, lng, JSON.stringify(parsed), row.id);
+          }
+        }
       },
     ],
   ];

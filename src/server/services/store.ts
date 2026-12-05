@@ -59,9 +59,11 @@ export function persist(sql: Database.Database, loaded: Loaded) {
     const before = loaded.snapshot.get(k)!;
     const rows = loaded.db[k] as unknown as Record<string, unknown>[];
     const cols = Object.keys(c.fks);
+    const hasCoords = k === "centres" || k === "patients";
+    const extraCols = hasCoords ? [...cols, "lat", "lng"] : cols;
     const stmt = sql.prepare(
-      `INSERT INTO ${c.table} (${c.key}, ${[...cols, "data", "sort"].join(", ")}) VALUES (${["?", ...cols.map(() => "?"), "?", "?"].join(", ")})
-       ON CONFLICT(${c.key}) DO UPDATE SET ${[...cols, "data", "sort"].map((x) => `${x} = excluded.${x}`).join(", ")}`,
+      `INSERT INTO ${c.table} (${c.key}, ${[...extraCols, "data", "sort"].join(", ")}) VALUES (${["?", ...extraCols.map(() => "?"), "?", "?"].join(", ")})
+       ON CONFLICT(${c.key}) DO UPDATE SET ${[...extraCols, "data", "sort"].map((x) => `${x} = excluded.${x}`).join(", ")}`,
     );
     rows.forEach((row, i) => {
       const id = String(row[c.key]);
@@ -71,7 +73,10 @@ export function persist(sql: Database.Database, loaded: Loaded) {
         const v = row[(c.fks as Record<string, string>)[col]];
         return v === undefined || v === "" ? null : String(v);
       });
-      stmt.run(id, ...fkValues, data, i);
+      const coordValues = hasCoords
+        ? [typeof row.lat === "number" ? row.lat : null, typeof row.lng === "number" ? row.lng : null]
+        : [];
+      stmt.run(id, ...fkValues, ...coordValues, data, i);
     });
   }
   for (const k of SINGLETONS) {
