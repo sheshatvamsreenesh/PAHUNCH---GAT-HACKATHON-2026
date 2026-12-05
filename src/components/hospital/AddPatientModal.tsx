@@ -129,7 +129,7 @@ export function AddPatientModal({ open, onClose, doctors }: { open: boolean; onC
             <TextInput label="Mobile" inputMode="tel" value={form.caregiverPhone} onChange={(ev) => set("caregiverPhone", ev.target.value)} />
           </div>
         </fieldset>
-        <DemoNote>The patient is added in this tab only. No SMS or ABHA lookup happens.</DemoNote>
+        <DemoNote>The patient is saved to your hospital. No SMS or ABHA lookup happens yet.</DemoNote>
       </div>
     </Modal>
   );

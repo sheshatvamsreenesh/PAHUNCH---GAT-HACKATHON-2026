@@ -307,7 +307,7 @@ export default function VerificationPage() {
                     <Button type="submit" size="lg" loading={save.pending}>
                       Save visit record
                     </Button>
-                    <DemoNote>Updates the centre in this tab, including what patients see.</DemoNote>
+                    <DemoNote>Saved to the database. Patients see the updated availability.</DemoNote>
                   </div>
                 </div>
               </FormSection>

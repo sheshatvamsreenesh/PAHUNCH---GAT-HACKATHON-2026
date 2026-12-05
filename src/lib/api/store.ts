@@ -1,63 +1,24 @@
 /**
- * In-memory demo store.
+ * Client-side API plumbing.
  *
- * This is the only place that touches mock data. Every function in
- * src/lib/api reads and writes through here, and UI components only
- * ever call those functions. To connect Supabase, replace the bodies
- * of the api functions with queries; components do not change.
- *
- * Changes made in the prototype live in this browser tab only and are
- * lost on reload. Nothing is sent anywhere.
+ * Every patientApi / hospitalApi / adminApi call is an authenticated HTTP
+ * request to /api/rpc/<portal>/<fn>, executed on the server against the
+ * SQLite database. After any successful write the version counter bumps,
+ * so every mounted query refetches and all views stay current.
  */
-import { adminActivity, emergencyContacts, hospitalActivity, reminders } from "@/data/mock/activity";
-import { bookings, reports } from "@/data/mock/bookings";
-import { centres, reviews } from "@/data/mock/centres";
-import { patients } from "@/data/mock/patients";
-import { dischargePlans, followUps, prescribedTests } from "@/data/mock/plans";
-import { doctors, hospitals, staff, testTypes, trustScoreModel } from "@/data/mock/reference";
-import { complaints, verificationRecords, visits } from "@/data/mock/verification";
 
-function createSeed() {
-  return structuredClone({
-    hospitals,
-    doctors,
-    staff,
-    testTypes,
-    trustScoreModel,
-    patients,
-    dischargePlans,
-    prescribedTests,
-    followUps,
-    centres,
-    reviews,
-    bookings,
-    reports,
-    complaints,
-    visits,
-    verificationRecords,
-    reminders,
-    emergencyContacts,
-    adminActivity,
-    hospitalActivity,
-  });
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly code = "error",
+    readonly status = 0,
+  ) {
+    super(message);
+  }
 }
 
-export type DemoDB = ReturnType<typeof createSeed>;
-
-let db: DemoDB = createSeed();
 let version = 0;
 const listeners = new Set<() => void>();
-
-export function readDb(): DemoDB {
-  return db;
-}
-
-/** Apply a change and notify every mounted query so all portals refresh. */
-export function commit(mutate: (db: DemoDB) => void) {
-  mutate(db);
-  version += 1;
-  listeners.forEach((l) => l());
-}
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -68,21 +29,14 @@ export function getVersion() {
   return version;
 }
 
-export function resetDemo() {
-  db = createSeed();
+export function notifyChanged() {
   version += 1;
   listeners.forEach((l) => l());
 }
 
 /* ------------------------------------------------------------------ */
-/* Simulated network                                                  */
+/* Developer tools: optional extra latency / forced errors (client only) */
 /* ------------------------------------------------------------------ */
-
-export class ApiError extends Error {
-  constructor(message: string, readonly code = "demo_error") {
-    super(message);
-  }
-}
 
 const SETTINGS_KEY = "pahunch-demo-settings";
 
@@ -91,7 +45,7 @@ export interface DemoSettings {
   simulateErrors: boolean;
 }
 
-let settings: DemoSettings = { latencyMs: 320, simulateErrors: false };
+let settings: DemoSettings = { latencyMs: 0, simulateErrors: false };
 let settingsLoaded = false;
 
 export function getDemoSettings(): DemoSettings {
@@ -114,38 +68,68 @@ export function setDemoSettings(next: Partial<DemoSettings>) {
   } catch {
     /* ignore */
   }
-  version += 1;
-  listeners.forEach((l) => l());
+  notifyChanged();
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Wrap a read so it behaves like a network call: async, delayed, cloned. */
-export async function respond<T>(read: () => T): Promise<T> {
+export async function rpc<T>(portal: string, fn: string, args: unknown[]): Promise<T> {
   const { latencyMs, simulateErrors } = getDemoSettings();
-  await wait(latencyMs);
-  if (simulateErrors) {
-    throw new ApiError("Could not load this. The demo is set to simulate a network error.");
+  if (latencyMs) await wait(latencyMs);
+  if (simulateErrors) throw new ApiError("Simulated network error (developer setting on the home page).", "simulated");
+  let res: Response;
+  try {
+    res = await fetch(`/api/rpc/${portal}/${fn}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ args }),
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new ApiError("Could not reach the server. Check your connection and try again.", "network");
   }
-  return structuredClone(read());
+  const body = (await res.json().catch(() => null)) as { data?: T; error?: string; code?: string } | null;
+  if (res.status === 401 && typeof window !== "undefined") {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  }
+  if (!res.ok || !body) throw new ApiError(body?.error ?? `Request failed (${res.status})`, body?.code ?? "http_error", res.status);
+  if (res.headers.get("x-pahunch-mutated") === "1") notifyChanged();
+  return body.data as T;
 }
 
-/** Wrap a write. Same behaviour as respond, plus a store commit. */
-export async function mutate<T>(write: (db: DemoDB) => T): Promise<T> {
-  const { latencyMs, simulateErrors } = getDemoSettings();
-  await wait(latencyMs + 250);
-  if (simulateErrors) {
-    throw new ApiError("Could not save. The demo is set to simulate a network error.");
-  }
-  let result!: T;
-  commit((d) => {
-    result = write(d);
-  });
-  return structuredClone(result);
+/** Reset domain data to the seed (admin only, server-enforced). */
+export async function resetDemo() {
+  const res = await fetch("/api/demo/reset", { method: "POST" });
+  const body = (await res.json().catch(() => null)) as { error?: string } | null;
+  if (!res.ok) throw new ApiError(body?.error ?? "Reset failed", "reset_failed", res.status);
+  notifyChanged();
 }
 
-let idCounter = 0;
-export function newId(prefix: string) {
-  idCounter += 1;
-  return `${prefix}-demo-${Date.now().toString(36)}-${idCounter}`;
+/** Upload a PDF/JPG/PNG of a paper report for one of the patient's booked tests. */
+export async function uploadReport(prescribedTestId: string, file: File): Promise<{ reportId: string }> {
+  const form = new FormData();
+  form.set("prescribedTestId", prescribedTestId);
+  form.set("file", file);
+  const res = await fetch("/api/reports/upload", { method: "POST", body: form });
+  const body = (await res.json().catch(() => null)) as { data?: { reportId: string }; error?: string } | null;
+  if (!res.ok || !body?.data) throw new ApiError(body?.error ?? "Could not upload the report.", "upload_failed", res.status);
+  notifyChanged();
+  return body.data;
+}
+
+/** Download a report's stored file. Rejects with the server's reason when there is none. */
+export async function downloadReportFile(reportId: string) {
+  const res = await fetch(`/api/reports/${encodeURIComponent(reportId)}/file`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new ApiError(body?.error ?? "Could not download the report.", "download_failed", res.status);
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "report";
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">{t.title}</div>
               {t.body && <div className="mt-0.5 text-[13px] text-white/75">{t.body}</div>}
-              {t.demo && <div className="mt-1.5 text-[11px] font-medium text-amber">Demo only. Saved in this tab, nothing was sent.</div>}
+              {t.demo && <div className="mt-1.5 text-[11px] font-medium text-amber">Saved to the database. No SMS or call is sent yet.</div>}
             </div>
             <button type="button" onClick={() => dismiss(t.id)} className="text-white/60 hover:text-white" aria-label="Dismiss">
               <X className="size-4" />

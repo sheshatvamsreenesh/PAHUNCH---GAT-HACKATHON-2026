@@ -167,7 +167,7 @@ function ReportDrawer({ report: r, onClose }: { report: ReportView; onClose: () 
             <div className="mb-3 text-[13px] font-semibold">History and corrections</div>
             <Timeline entries={[...r.history].reverse().map((h) => ({ at: h.at, title: h.action, body: h.note, actor: h.actor, tone: h.action.startsWith("Flag") ? ("danger" as const) : h.action.startsWith("Marked") ? ("teal" as const) : ("navy" as const) }))} />
           </section>
-          {canAct && <DemoNote>Review actions change this tab only.</DemoNote>}
+          {canAct && <DemoNote>Review actions are saved and the patient sees the new status.</DemoNote>}
         </div>
       </Drawer>
       <Modal

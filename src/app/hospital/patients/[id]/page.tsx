@@ -26,7 +26,7 @@ export default function HospitalPatientDetail() {
 
   return (
     <div className="pt-2 lg:pt-4">
-      <QueryView query={q} notFound={<EmptyState title="Patient not found" body="They may have been added in another tab. Demo data resets on reload." action={<ButtonLink href="/hospital/patients">All patients</ButtonLink>} />}>
+      <QueryView query={q} notFound={<EmptyState title="Patient not found" body="This patient is not registered at your hospital." action={<ButtonLink href="/hospital/patients">All patients</ButtonLink>} />}>
         {(d) => {
           const p = d.patient;
           const open = d.tests.filter((t) => !["completed", "report-uploaded"].includes(t.status));

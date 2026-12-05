@@ -2,12 +2,16 @@
  * Hospital admin portal data access.
  */
 import type { DischargePlan, DischargePlanInput, FollowUpStatus, Patient, ReportStatus } from "@/types";
-import { DEMO_SESSION } from "@/lib/session";
+import { session as DEMO_SESSION } from "../context";
 import { daysFromToday, formatDate, now, today } from "@/lib/format";
-import { mutate, newId, readDb, respond, type DemoDB } from "./store";
+import { ApiError, mutate, newId, readDb, respond, type DemoDB } from "./store";
 import { followUpView, isTestDone, prescribedTestView, reportView, testByCode, type PrescribedTestView } from "./views";
 
 const hospitalPatients = (db: DemoDB) => db.patients.filter((p) => p.hospitalId === DEMO_SESSION.hospitalId);
+const ownsPatient = (db: DemoDB, patientId: string) => db.patients.some((p) => p.id === patientId && p.hospitalId === DEMO_SESSION.hospitalId);
+function assertOwnsPatient(db: DemoDB, patientId: string) {
+  if (!ownsPatient(db, patientId)) throw new ApiError("Patient not found at this hospital", "not_found", 404);
+}
 
 export interface PatientRow {
   patient: Patient;
@@ -47,7 +51,7 @@ export function getHospitalDashboard() {
     const patients = hospitalPatients(db);
     const tests = allTests(db);
     const pending = tests.filter((t) => !isTestDone(t));
-    const reportsAwaiting = db.reports.filter((r) => r.status === "uploaded" || r.status === "under-review");
+    const reportsAwaiting = db.reports.filter((r) => ownsPatient(db, r.patientId) && (r.status === "uploaded" || r.status === "under-review"));
     const recentlyDischarged = [...patients]
       .filter((p) => daysFromToday(p.dischargeDate) >= -14)
       .sort((a, b) => b.dischargeDate.localeCompare(a.dischargeDate));
@@ -66,13 +70,13 @@ export function getHospitalDashboard() {
         overduePatients: rows.filter((r) => r.overdueTests > 0).length,
         completedTests: tests.length - pending.length,
         reportsAwaiting: reportsAwaiting.length,
-        upcomingFollowUps: db.followUps.filter((f) => f.status === "scheduled" && daysFromToday(f.date) >= 0 && daysFromToday(f.date) <= 7).length,
+        upcomingFollowUps: db.followUps.filter((f) => ownsPatient(db, f.patientId) && f.status === "scheduled" && daysFromToday(f.date) >= 0 && daysFromToday(f.date) <= 7).length,
       },
       attention,
       recentlyDischarged: recentlyDischarged.slice(0, 5).map((p) => rows.find((r) => r.patient.id === p.id)!),
       pendingReviews: reportsAwaiting.map((r) => reportView(db, r)).sort((a, b) => (a.uploadedAt ?? "").localeCompare(b.uploadedAt ?? "")),
       followUps: db.followUps
-        .filter((f) => f.status === "scheduled" && daysFromToday(f.date) >= 0)
+        .filter((f) => ownsPatient(db, f.patientId) && f.status === "scheduled" && daysFromToday(f.date) >= 0)
         .map((f) => followUpView(db, f))
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
         .slice(0, 5),
@@ -98,7 +102,7 @@ export function listPatients(filters: { query?: string; status?: FollowUpStatus 
           : true,
       )
       .sort((a, b) => b.patient.dischargeDate.localeCompare(a.patient.dischargeDate));
-    return { rows, doctors: db.doctors };
+    return { rows, doctors: db.doctors.filter((d) => d.hospitalId === DEMO_SESSION.hospitalId) };
   });
 }
 
@@ -106,7 +110,7 @@ export function listPatients(filters: { query?: string; status?: FollowUpStatus 
 export function getPatientDetail(id: string) {
   return respond(() => {
     const db = readDb();
-    const patient = db.patients.find((p) => p.id === id);
+    const patient = db.patients.find((p) => p.id === id && p.hospitalId === DEMO_SESSION.hospitalId);
     if (!patient) return null;
     const plan = db.dischargePlans.find((p) => p.patientId === id);
     return {
@@ -143,16 +147,26 @@ export interface NewPatientInput {
 /** POST /hospital/patients */
 export function addPatient(input: NewPatientInput) {
   return mutate((db) => {
+    const phone10 = String(input.phone ?? "").replace(/\D/g, "").slice(-10);
+    if (!input.name?.trim() || input.name.trim().length < 2) throw new ApiError("Enter the patient's name");
+    if (!Number.isInteger(Number(input.age)) || Number(input.age) < 0 || Number(input.age) > 120) throw new ApiError("Enter an age between 0 and 120");
+    if (!["M", "F", "O"].includes(input.sex)) throw new ApiError("Choose the patient's sex");
+    if (!/^[6-9]\d{9}$/.test(phone10)) throw new ApiError("Enter a valid 10-digit mobile number");
+    if (db.patients.some((p) => p.phone.replace(/\D/g, "").slice(-10) === phone10))
+      throw new ApiError("A patient with this mobile number is already registered", "conflict", 409);
+    if (!db.doctors.some((d) => d.id === input.assignedDoctorId && d.hospitalId === DEMO_SESSION.hospitalId)) throw new ApiError("Choose the treating doctor");
+    if (input.admittedOn && !/^\d{4}-\d{2}-\d{2}$/.test(input.admittedOn)) throw new ApiError("Enter a valid admission date");
+    const hospital = db.hospitals.find((h) => h.id === DEMO_SESSION.hospitalId);
     const patient: Patient = {
       id: newId("p"),
       abhaId: input.abhaId || undefined,
-      name: input.name,
-      age: input.age,
+      name: input.name.trim(),
+      age: Number(input.age),
       sex: input.sex,
       phone: input.phone,
       village: input.village,
       block: input.block,
-      district: "Muzaffarpur",
+      district: hospital?.district && hospital.district !== "—" ? hospital.district : "Muzaffarpur",
       preferredLanguage: "hi",
       hospitalId: DEMO_SESSION.hospitalId,
       assignedDoctorId: input.assignedDoctorId,
@@ -179,7 +193,7 @@ export function getDischargeFormData() {
         ...p,
         hasPlan: db.dischargePlans.some((dp) => dp.patientId === p.id && dp.status === "published"),
       })),
-      doctors: db.doctors,
+      doctors: db.doctors.filter((d) => d.hospitalId === DEMO_SESSION.hospitalId),
       testTypes: db.testTypes,
     };
   });
@@ -191,6 +205,18 @@ export function getDischargeFormData() {
  */
 export function publishDischargePlan(input: DischargePlanInput) {
   return mutate((db) => {
+    assertOwnsPatient(db, input.patientId);
+    if (!db.doctors.some((d) => d.id === input.doctorId && d.hospitalId === DEMO_SESSION.hospitalId)) throw new ApiError("Choose the treating doctor");
+    if (!input.diagnosis?.trim()) throw new ApiError("Enter the diagnosis");
+    if (!Array.isArray(input.tests) || input.tests.length === 0) throw new ApiError("Add at least one test");
+    for (const t of input.tests) {
+      if (!db.testTypes.some((x) => x.code === t.testCode)) throw new ApiError(`Unknown test ${t.testCode}`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate)) throw new ApiError("Each test needs a valid due date");
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dischargeDate ?? "")) throw new ApiError("Enter a valid discharge date");
+    input.followUps = Array.isArray(input.followUps) ? input.followUps : [];
+    input.medications = Array.isArray(input.medications) ? input.medications : [];
+    input.warningSigns = Array.isArray(input.warningSigns) ? input.warningSigns : [];
     const planId = newId("dp");
     const tests = input.tests.map((t) => ({
       id: newId("t"),
@@ -272,7 +298,7 @@ export function sendReminders(prescribedTestIds: string[]) {
     const sent: string[] = [];
     prescribedTestIds.forEach((id) => {
       const t = db.prescribedTests.find((x) => x.id === id);
-      if (!t) return;
+      if (!t || !ownsPatient(db, t.patientId)) return;
       const test = testByCode(db, t.testCode);
       db.reminders.unshift({
         id: newId("rm"),
@@ -296,6 +322,7 @@ export function listReports() {
   return respond(() => {
     const db = readDb();
     return db.reports
+      .filter((r) => ownsPatient(db, r.patientId))
       .map((r) => reportView(db, r))
       .sort((a, b) => (b.uploadedAt ?? b.testDate).localeCompare(a.uploadedAt ?? a.testDate));
   });
@@ -303,7 +330,7 @@ export function listReports() {
 
 function setReportStatus(db: DemoDB, id: string, status: ReportStatus, action: string, note?: string) {
   const r = db.reports.find((x) => x.id === id);
-  if (!r) throw new Error("Report not found");
+  if (!r || !ownsPatient(db, r.patientId)) throw new ApiError("Report not found", "not_found", 404);
   const actor = db.staff.find((s) => s.id === DEMO_SESSION.hospitalUserId)?.name ?? "Staff";
   r.status = status;
   if (status === "verified") r.reviewedBy = actor;
@@ -344,14 +371,17 @@ export function getFollowUpBoard() {
     const rows = patientRows(db);
     return {
       consultations: db.followUps
+        .filter((f) => ownsPatient(db, f.patientId))
         .map((f) => followUpView(db, f))
         .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
       overdue: rows.filter((r) => r.overdueTests > 0),
       overdueTests: tests.filter((t) => t.isOverdue),
       pendingReports: db.reports
+        .filter((r) => ownsPatient(db, r.patientId))
         .filter((r) => r.status === "pending" || r.status === "uploaded" || r.status === "under-review")
         .map((r) => reportView(db, r)),
       reminderLog: db.reminders
+        .filter((r) => ownsPatient(db, r.patientId))
         .map((r) => ({ ...r, patient: db.patients.find((p) => p.id === r.patientId)! }))
         .sort((a, b) => b.at.localeCompare(a.at))
         .slice(0, 12),
@@ -363,7 +393,7 @@ export function getFollowUpBoard() {
 export function updateFollowUpStatus(id: string, status: "completed" | "missed" | "cancelled") {
   return mutate((db) => {
     const f = db.followUps.find((x) => x.id === id);
-    if (!f) throw new Error("Follow-up not found");
+    if (!f || !ownsPatient(db, f.patientId)) throw new ApiError("Follow-up not found", "not_found", 404);
     f.status = status;
     return true;
   });

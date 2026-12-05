@@ -94,7 +94,7 @@ export function ScheduleVisitModal({
         />
         <TextArea className="sm:col-span-2" label="What to check" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Equipment, staff roster, rate card…" />
       </div>
-      <DemoNote className="mt-5">No calendar invite is sent. The visit is saved in this tab only.</DemoNote>
+      <DemoNote className="mt-5">The visit is saved. No calendar invite is sent.</DemoNote>
     </Modal>
   );
 }

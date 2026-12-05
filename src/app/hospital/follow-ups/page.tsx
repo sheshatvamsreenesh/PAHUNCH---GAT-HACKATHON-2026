@@ -207,7 +207,7 @@ export default function FollowUps() {
                     </ul>
                   )}
                 </section>
-                <DemoNote>Consultation updates and reminders stay in this tab. No calls are placed.</DemoNote>
+                <DemoNote>Consultation updates and reminders are saved. No calls or SMS are placed yet.</DemoNote>
               </div>
             }
           />
