@@ -3,6 +3,16 @@
  * NOT a scannable code. Replace with a real QR generator once
  * booking references are issued by the backend.
  */
+function Finder({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={7} height={7} fill="#171717" />
+      <rect x={x + 1} y={y + 1} width={5} height={5} fill="#fffdf7" />
+      <rect x={x + 2} y={y + 2} width={3} height={3} fill="#171717" />
+    </g>
+  );
+}
+
 export function QrPlaceholder({ value, size = 160 }: { value: string; size?: number }) {
   const n = 21;
   let seed = [...value].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -14,13 +24,6 @@ export function QrPlaceholder({ value, size = 160 }: { value: string; size?: num
     (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
   const cells: [number, number][] = [];
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!finder(x, y) && rand() > 0.52) cells.push([x, y]);
-  const Finder = ({ x, y }: { x: number; y: number }) => (
-    <g>
-      <rect x={x} y={y} width={7} height={7} fill="#171717" />
-      <rect x={x + 1} y={y + 1} width={5} height={5} fill="#fffdf7" />
-      <rect x={x + 2} y={y + 2} width={3} height={3} fill="#171717" />
-    </g>
-  );
   return (
     <figure className="inline-flex flex-col items-center gap-2">
       <svg viewBox={`-1 -1 ${n + 2} ${n + 2}`} width={size} height={size} className="bg-paper" role="img" aria-label="QR code placeholder">

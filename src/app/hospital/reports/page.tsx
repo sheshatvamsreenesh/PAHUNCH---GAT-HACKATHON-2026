@@ -17,7 +17,7 @@ import { useToast } from "@/components/shared/Toast";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { hospitalApi, type ReportView } from "@/lib/api";
 import type { ReportStatus } from "@/types";
-import { cn, formatDate, formatDateTime, relativePast } from "@/lib/format";
+import { cn, formatDate, relativePast } from "@/lib/format";
 import { reportStatus } from "@/lib/status";
 
 type View = "to-review" | ReportStatus | "all";

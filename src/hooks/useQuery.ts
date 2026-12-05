@@ -21,34 +21,39 @@ export interface QueryState<T> {
 export function useQuery<T>(fetcher: () => Promise<T>, deps: readonly unknown[] = []): QueryState<T> {
   const storeVersion = useSyncExternalStore(subscribe, getVersion, () => 0);
   const [nonce, setNonce] = useState(0);
-  const [state, setState] = useState<{ data?: T; error?: Error; pending: boolean }>({ pending: true });
   const fetcherRef = useRef(fetcher);
-  fetcherRef.current = fetcher;
+  useEffect(() => {
+    fetcherRef.current = fetcher;
+  });
+
+  // One key per request (deps are primitives: ids, filters, search text).
+  // The result is "pending" until a response for this exact key is stored.
+  const request = JSON.stringify([storeVersion, nonce, ...deps]);
+  const [state, setState] = useState<{ data?: T; error?: Error; for?: string }>({});
 
   useEffect(() => {
     let cancelled = false;
-    setState((s) => ({ ...s, pending: true }));
     fetcherRef
       .current()
       .then((data) => {
-        if (!cancelled) setState({ data, pending: false });
+        if (!cancelled) setState({ data, for: request });
       })
       .catch((error: Error) => {
-        if (!cancelled) setState((s) => ({ data: s.data, error, pending: false }));
+        if (!cancelled) setState((s) => ({ data: s.data, error, for: request }));
       });
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storeVersion, nonce, ...deps]);
+  }, [request]);
 
   const refetch = useCallback(() => setNonce((n) => n + 1), []);
 
+  const pending = state.for !== request;
   return {
     data: state.data,
-    error: state.error,
-    loading: state.pending && state.data === undefined,
-    refreshing: state.pending && state.data !== undefined,
+    error: pending ? undefined : state.error,
+    loading: pending && state.data === undefined,
+    refreshing: pending && state.data !== undefined,
     refetch,
   };
 }
@@ -59,7 +64,9 @@ export function useMutation<A extends unknown[], R>(fn: (...args: A) => Promise<
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error | undefined>();
   const fnRef = useRef(fn);
-  fnRef.current = fn;
+  useEffect(() => {
+    fnRef.current = fn;
+  });
 
   const run = useCallback(async (...args: A): Promise<R | undefined> => {
     setPending(true);

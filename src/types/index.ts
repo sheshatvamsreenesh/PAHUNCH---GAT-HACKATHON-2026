@@ -478,4 +478,4 @@ export interface DischargePlanInput {
   remindCaregiver: boolean;
 }
 
-export interface VerificationInput extends Omit<VerificationRecord, "id"> {}
+export type VerificationInput = Omit<VerificationRecord, "id">;

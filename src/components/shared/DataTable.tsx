@@ -38,7 +38,7 @@ export function DataTable<T>({
 }) {
   if (rows.length === 0 && empty) return <>{empty}</>;
   return (
-    <div className="scrollbar-thin -mx-1 overflow-x-auto px-1">
+    <div className="scrollbar-thin relative -mx-1 overflow-x-auto px-1">
       <table className="w-full border-collapse text-left" style={{ minWidth }}>
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
