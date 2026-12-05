@@ -253,8 +253,10 @@ type EntryKind = "notes" | "centreResponses" | "correctiveActions";
 export function addComplaintEntry(id: string, kind: EntryKind, text: string, author?: string) {
   return mutate((db) => {
     const c = db.complaints.find((x) => x.id === id);
-    if (!c) throw new Error("Complaint not found");
-    const entry = { id: newId("e"), at: now(), author: author || currentAdmin(db).name, text };
+    if (!c) throw new ApiError("Complaint not found", "not_found", 404);
+    if (!Array.isArray(c[kind])) throw new ApiError("Unknown entry type");
+    if (typeof text !== "string" || !text.trim()) throw new ApiError("Write something first");
+    const entry = { id: newId("e"), at: now(), author: author || currentAdmin(db).name, text: text.trim() };
     c[kind].push(entry);
     if (kind === "notes" && c.status === "new") c.status = "under-review";
     return entry;
@@ -265,7 +267,7 @@ export function addComplaintEntry(id: string, kind: EntryKind, text: string, aut
 export function updateComplaint(id: string, patch: { status?: ComplaintStatus; assignedTo?: string }) {
   return mutate((db) => {
     const c = db.complaints.find((x) => x.id === id);
-    if (!c) throw new Error("Complaint not found");
+    if (!c) throw new ApiError("Complaint not found", "not_found", 404);
     if (patch.status) c.status = patch.status;
     if (patch.assignedTo) c.assignedTo = patch.assignedTo;
     return c;
@@ -276,7 +278,7 @@ export function updateComplaint(id: string, patch: { status?: ComplaintStatus; a
 export function closeComplaint(id: string, outcome: "resolved" | "rejected", note: string) {
   return mutate((db) => {
     const c = db.complaints.find((x) => x.id === id);
-    if (!c) throw new Error("Complaint not found");
+    if (!c) throw new ApiError("Complaint not found", "not_found", 404);
     c.status = outcome;
     c.closingNote = note;
     db.adminActivity.unshift({
@@ -321,7 +323,7 @@ export function scheduleVisit(input: { centreId: string; date: string; assignedT
 export function updateVisit(id: string, patch: { assignedTo?: string; date?: string; status?: "cancelled" }) {
   return mutate((db) => {
     const v = db.visits.find((x) => x.id === id);
-    if (!v) throw new Error("Visit not found");
+    if (!v) throw new ApiError("Visit not found", "not_found", 404);
     Object.assign(v, patch);
     return v;
   });
