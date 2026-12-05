@@ -40,7 +40,7 @@ export default function RemindersPage() {
 
             <a
               href="tel:108"
-              className="mb-10 flex flex-wrap items-center justify-between gap-4 bg-danger px-5 py-4 text-white transition-colors hover:bg-[#9c2f25]"
+              className="mb-10 flex flex-wrap items-center justify-between gap-4 bg-danger-fill px-5 py-4 text-white transition-colors hover:opacity-95"
             >
               <span className="flex items-center gap-3">
                 <Ambulance className="size-6" aria-hidden />
@@ -49,7 +49,7 @@ export default function RemindersPage() {
                   <span className="text-[13px] text-white/85">Free government ambulance. Calls go straight from your phone.</span>
                 </span>
               </span>
-              <span className="inline-flex h-11 items-center gap-2 bg-white px-4 text-sm font-bold text-danger">
+              <span className="inline-flex h-11 items-center gap-2 bg-white px-4 text-sm font-bold text-[#b4372b]">
                 <Phone className="size-4" aria-hidden /> Call 108
               </span>
             </a>

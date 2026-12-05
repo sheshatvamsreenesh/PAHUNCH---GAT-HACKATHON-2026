@@ -14,17 +14,17 @@ export const toneDot: Record<Tone, string> = {
 export const toneText: Record<Tone, string> = {
   teal: "text-teal-deep",
   amber: "text-amber-deep",
-  navy: "text-navy",
+  navy: "text-navy-deep",
   danger: "text-danger",
   purple: "text-purple-deep",
   neutral: "text-muted",
 };
 
 export const toneFill: Record<Tone, string> = {
-  teal: "bg-teal text-ink",
-  amber: "bg-amber text-ink",
+  teal: "bg-teal text-ink-static",
+  amber: "bg-amber text-ink-static",
   navy: "bg-navy text-white",
-  danger: "bg-danger text-white",
+  danger: "bg-danger-fill text-white",
   purple: "bg-purple-soft text-ink",
   neutral: "bg-stone text-ink",
 };
@@ -84,8 +84,8 @@ export function Avatar({ initials, tone = "navy", size = "md" }: { initials: str
       className={cn(
         "inline-flex shrink-0 items-center justify-center font-bold",
         tone === "navy" && "bg-navy text-white",
-        tone === "teal" && "bg-teal text-white",
-        tone === "amber" && "bg-amber text-ink",
+        tone === "teal" && "bg-teal text-ink-static",
+        tone === "amber" && "bg-amber text-ink-static",
         size === "md" ? "size-10 text-[13px]" : "size-8 text-[11px]",
       )}
       aria-hidden

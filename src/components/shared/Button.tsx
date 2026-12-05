@@ -10,12 +10,12 @@ const base =
   "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 select-none";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#2e2c28] border border-ink",
-  secondary: "bg-transparent text-ink border border-ink hover:bg-ink hover:text-white",
+  primary: "bg-ink text-on-ink hover:opacity-90 border border-ink",
+  secondary: "bg-transparent text-ink border border-ink hover:bg-ink hover:text-on-ink",
   paper: "bg-paper text-ink border border-line-strong hover:border-ink",
   subtle: "bg-panel text-ink border border-transparent hover:border-line-strong",
   ghost: "bg-transparent text-ink border border-transparent hover:bg-panel",
-  danger: "bg-transparent text-danger border border-danger hover:bg-danger hover:text-white",
+  danger: "bg-transparent text-danger border border-danger hover:bg-danger-fill hover:border-danger-fill hover:text-white",
 };
 
 const sizes: Record<Size, string> = {

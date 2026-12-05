@@ -52,7 +52,7 @@ export function Modal({
       ref={ref}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] bg-canvas p-0 text-ink backdrop:bg-ink/40 open:animate-fade-in",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] border border-line bg-canvas p-0 text-ink backdrop:bg-black/55 open:animate-fade-in",
         size === "sm" && "max-w-md",
         size === "md" && "max-w-xl",
         size === "lg" && "max-w-3xl",
@@ -100,7 +100,7 @@ export function Drawer({
       ref={ref}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cn(
-        "fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-dvh w-full bg-canvas p-0 text-ink backdrop:bg-ink/30 open:animate-drawer-in",
+        "fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-dvh w-full border-l border-line bg-canvas p-0 text-ink backdrop:bg-black/45 open:animate-drawer-in",
         width,
       )}
     >

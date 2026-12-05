@@ -14,18 +14,22 @@
   --color-muted: #6f695e;
   --color-line: #e3dccb;
   --color-line-strong: #cfc6b1;
+  --color-on-ink: #ffffff;
+  --color-ink-static: #171717;
 
   --color-navy: #12345a;
+  --color-navy-deep: #12345a;
   --color-teal: #0e9f9a;
   --color-teal-deep: #0b7f7b;
   --color-teal-soft: #dcefe9;
   --color-amber: #f6b928;
-  --color-amber-deep: #b07a00;
+  --color-amber-deep: #966600;
   --color-amber-soft: #fbecc3;
   --color-purple: #9270c5;
   --color-purple-deep: #6b4aa0;
   --color-purple-soft: #eee8f6;
   --color-danger: #b4372b;
+  --color-danger-fill: #b4372b;
   --color-danger-soft: #f7e1dc;
   --color-stone: #e6dfcd;
 
@@ -57,6 +61,42 @@
   }
 }
 
+/* Warm charcoal dark palette preserving Pahunch teal, amber and editorial contrast */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #141311;
+  --color-rail: #191815;
+  --color-panel: #22201b;
+  --color-paper: #1c1b17;
+  --color-ink: #f3efe4;
+  --color-ink-2: #cdc6b6;
+  --color-muted: #9e9686;
+  --color-line: #312e27;
+  --color-line-strong: #4d483d;
+  --color-on-ink: #141311;
+  --color-ink-static: #171717;
+
+  --color-navy: #1b4472;
+  --color-navy-deep: #7cb5f2;
+  --color-teal: #12aba6;
+  --color-teal-deep: #4fd8d2;
+  --color-teal-soft: #13312f;
+  --color-amber: #e8aa1e;
+  --color-amber-deep: #f5bf42;
+  --color-amber-soft: #36290e;
+  --color-purple: #8463b8;
+  --color-purple-deep: #c2a9ed;
+  --color-purple-soft: #2a2138;
+  --color-danger: #ef7468;
+  --color-danger-fill: #c03d31;
+  --color-danger-soft: #3b1c19;
+  --color-stone: #2b2822;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 @layer base {
   html {
     background: var(--color-canvas);
@@ -67,13 +107,14 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
     background: var(--color-canvas);
+    color: var(--color-ink);
   }
   ::selection {
     background: var(--color-amber);
-    color: var(--color-ink);
+    color: var(--color-ink-static);
   }
   :focus-visible {
-    outline: 2px solid var(--color-navy);
+    outline: 2px solid var(--color-navy-deep);
     outline-offset: 2px;
   }
   input,

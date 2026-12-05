@@ -239,7 +239,7 @@ export default function NewDischargePlan() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => toggleTest(code)}
-                        className={cn("inline-flex h-9 items-center gap-1.5 border px-3 text-[13px] font-semibold", on ? "border-ink bg-ink text-white" : "border-line-strong bg-paper hover:border-ink")}
+                        className={cn("inline-flex h-9 items-center gap-1.5 border px-3 text-[13px] font-semibold", on ? "border-ink bg-ink text-on-ink" : "border-line-strong bg-paper hover:border-ink")}
                       >
                         {on ? <X className="size-3.5" /> : <Plus className="size-3.5" />} {testName(code)}
                       </button>

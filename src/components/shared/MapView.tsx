@@ -10,7 +10,7 @@ export interface MapPin {
   tone: "teal" | "amber" | "muted";
 }
 
-const pinColour = { teal: "#0e9f9a", amber: "#f6b928", muted: "#cfc2a6" };
+const pinColour = { teal: "var(--color-teal)", amber: "var(--color-amber)", muted: "var(--color-line-strong)" };
 
 /**
  * Stylised placeholder map. No external Maps API is called.
@@ -37,14 +37,14 @@ export function MapView({
 }) {
   const visible = pins.filter((p) => p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100);
   return (
-    <div className={cn("relative aspect-[27/25] w-full overflow-hidden border border-line bg-[#e9eee8]", className)}>
+    <div className={cn("relative aspect-[27/25] w-full overflow-hidden border border-line bg-panel", className)}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
-        <path d="M-5 20 C 30 16, 60 26, 105 18" stroke="#c9d8e8" strokeWidth="5" fill="none" />
-        <path d="M22 -5 C 26 30, 20 60, 28 105" stroke="#fbfaf6" strokeWidth="3.2" fill="none" />
-        <path d="M-5 64 C 20 66, 40 60, 62 48 S 90 36, 105 36" stroke="#fbfaf6" strokeWidth="3.6" fill="none" />
-        <path d="M66 -5 C 62 30, 70 70, 64 105" stroke="#fbfaf6" strokeWidth="2.4" fill="none" />
-        <path d="M-5 88 C 30 84, 70 92, 105 80" stroke="#fbfaf6" strokeWidth="2" fill="none" />
-        {you && radius && <circle cx={you.x} cy={you.y} r={radius} fill="#0e9f9a" opacity="0.1" />}
+        <path d="M-5 20 C 30 16, 60 26, 105 18" stroke="var(--color-navy)" strokeOpacity="0.25" strokeWidth="5" fill="none" />
+        <path d="M22 -5 C 26 30, 20 60, 28 105" stroke="var(--color-paper)" strokeWidth="3.2" fill="none" />
+        <path d="M-5 64 C 20 66, 40 60, 62 48 S 90 36, 105 36" stroke="var(--color-paper)" strokeWidth="3.6" fill="none" />
+        <path d="M66 -5 C 62 30, 70 70, 64 105" stroke="var(--color-paper)" strokeWidth="2.4" fill="none" />
+        <path d="M-5 88 C 30 84, 70 92, 105 80" stroke="var(--color-paper)" strokeWidth="2" fill="none" />
+        {you && radius && <circle cx={you.x} cy={you.y} r={radius} fill="var(--color-teal)" opacity="0.12" />}
       </svg>
       {visible.map((p) => {
         const active = p.id === selectedId;
@@ -59,8 +59,8 @@ export function MapView({
             aria-pressed={active}
           >
             <svg viewBox="0 0 32 42" className={cn("drop-shadow-sm transition-transform", active ? "h-11 scale-110" : "h-9 group-hover:scale-105")}>
-              <path d="M16 40 C 6 27, 2 21, 2 15 a14 14 0 0 1 28 0 c0 6 -4 12 -14 25 z" fill={pinColour[p.tone]} stroke="#171717" strokeWidth="2" />
-              {p.tone !== "muted" && <circle cx="16" cy="15" r="5" fill="#fffdf7" />}
+              <path d="M16 40 C 6 27, 2 21, 2 15 a14 14 0 0 1 28 0 c0 6 -4 12 -14 25 z" fill={pinColour[p.tone]} stroke="var(--color-ink)" strokeWidth="2" />
+              {p.tone !== "muted" && <circle cx="16" cy="15" r="5" fill="var(--color-paper)" />}
             </svg>
             <span
               className={cn(

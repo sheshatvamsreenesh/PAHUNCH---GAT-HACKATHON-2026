@@ -142,7 +142,7 @@ function MonthCalendar({ visits, onOpen }: { visits: VisitView[]; onOpen: (id: s
             return (
               <div key={i} className={cn("min-h-[108px] border-b border-r border-line p-1.5", date ? "bg-paper" : "bg-canvas")}>
                 {date && (
-                  <div className={cn("mb-1 inline-flex size-6 items-center justify-center text-[12px] tabular-nums", isToday && "bg-ink font-semibold text-white")}>
+                  <div className={cn("mb-1 inline-flex size-6 items-center justify-center text-[12px] tabular-nums", isToday && "bg-ink font-semibold text-on-ink")}>
                     {Number(date.slice(8))}
                   </div>
                 )}
@@ -154,7 +154,7 @@ function MonthCalendar({ visits, onOpen }: { visits: VisitView[]; onOpen: (id: s
                       onClick={() => onOpen(v.id)}
                       className={cn(
                         "block w-full truncate border-l-2 px-1.5 py-1 text-left text-[11px] leading-tight hover:bg-panel",
-                        v.status === "completed" ? "border-teal bg-teal-soft/50" : v.isOverdue ? "border-danger bg-danger-soft/60" : "border-navy bg-panel/60",
+                        v.status === "completed" ? "border-teal bg-teal-soft/50" : v.isOverdue ? "border-danger bg-danger-soft/60" : "border-navy-deep bg-panel/60",
                       )}
                     >
                       <span className="font-semibold">{v.centre.name}</span>
@@ -168,7 +168,7 @@ function MonthCalendar({ visits, onOpen }: { visits: VisitView[]; onOpen: (id: s
         </div>
       </div>
       <p className="mt-3 flex flex-wrap gap-4 text-[12px] text-muted">
-        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-1 bg-navy" /> Scheduled</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-1 bg-navy-deep" /> Scheduled</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-1 bg-danger" /> Overdue</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-1 bg-teal" /> Completed</span>
       </p>

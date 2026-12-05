@@ -50,8 +50,8 @@ type TileTone = "paper" | "amber" | "teal" | "purple" | "navy" | "stone";
 
 const tileTones: Record<TileTone, string> = {
   paper: "bg-paper text-ink",
-  amber: "bg-amber text-ink",
-  teal: "bg-teal text-ink",
+  amber: "bg-amber text-ink-static",
+  teal: "bg-teal text-ink-static",
   purple: "bg-purple text-white",
   navy: "bg-navy text-white",
   stone: "bg-stone text-ink",

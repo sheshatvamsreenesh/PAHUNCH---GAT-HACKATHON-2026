@@ -151,7 +151,7 @@ export function CentreCard({
             )}
             <a
               href={`tel:${c.phone.replace(/\s/g, "")}`}
-              className="inline-flex h-11 items-center justify-center border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-white sm:w-full"
+              className="inline-flex h-11 items-center justify-center border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-on-ink sm:w-full"
             >
               Call centre
             </a>

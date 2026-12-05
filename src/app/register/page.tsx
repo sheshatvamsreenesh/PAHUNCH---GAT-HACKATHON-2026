@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/shared/Button";
 import { ChoiceGroup, TextInput } from "@/components/shared/Form";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 type Role = "patient" | "hospital";
 
@@ -38,9 +39,12 @@ export default function RegisterPage() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-2xl px-5 py-12">
-      <Link href="/" className="heading text-[26px]">
-        Pahunch
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/" className="heading text-[26px]">
+          Pahunch
+        </Link>
+        <ThemeToggle />
+      </div>
       <h1 className="display mt-8 text-[44px] leading-[1.02] sm:text-[52px]">Create an account</h1>
       {pending ? (
         <div className="mt-8 bg-panel p-6">

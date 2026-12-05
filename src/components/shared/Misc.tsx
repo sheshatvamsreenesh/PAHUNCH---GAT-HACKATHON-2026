@@ -17,11 +17,11 @@ export function DemoNote({ children, className }: { children: ReactNode; classNa
 }
 
 const scoreFill: Record<Tone, string> = {
-  teal: "bg-teal text-ink",
-  amber: "bg-amber text-ink",
+  teal: "bg-teal text-ink-static",
+  amber: "bg-amber text-ink-static",
   neutral: "bg-stone text-ink-2",
   navy: "bg-navy text-white",
-  danger: "bg-danger text-white",
+  danger: "bg-danger-fill text-white",
   purple: "bg-purple text-white",
 };
 
@@ -46,9 +46,9 @@ export function TrustScoreTile({ score, size = "md", label = "Trust score" }: { 
 
 const barFill: Record<Tone, string> = {
   teal: "bg-teal",
-  amber: "bg-[#e08a00]",
+  amber: "bg-amber-deep",
   neutral: "bg-muted",
-  navy: "bg-navy",
+  navy: "bg-navy-deep",
   danger: "bg-danger",
   purple: "bg-purple",
 };

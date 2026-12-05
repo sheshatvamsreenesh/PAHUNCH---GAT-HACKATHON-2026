@@ -7,7 +7,7 @@ import { cn, formatDate, formatDateTime } from "@/lib/format";
  */
 export function ReportDocument({ r }: { r: ReportView }) {
   return (
-    <div className="border border-line bg-white shadow-[0_1px_0_var(--color-line)]">
+    <div className="border border-line bg-paper shadow-[0_1px_0_var(--color-line)]">
       <div className="flex items-start justify-between gap-4 border-b-2 border-ink px-5 pb-3 pt-5">
         <div>
           <div className="heading text-[18px]">{r.centre.name}</div>

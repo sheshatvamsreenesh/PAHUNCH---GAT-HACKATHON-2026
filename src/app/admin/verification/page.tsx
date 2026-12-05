@@ -175,10 +175,10 @@ export default function VerificationPage() {
                                     "h-10 border px-3 text-[13px] font-semibold",
                                     v.state === val
                                       ? val === "available"
-                                        ? "border-teal bg-teal text-ink"
+                                        ? "border-teal bg-teal text-ink-static"
                                         : val === "not-available"
-                                          ? "border-danger bg-danger text-white"
-                                          : "border-ink bg-ink text-white"
+                                          ? "border-danger-fill bg-danger-fill text-white"
+                                          : "border-ink bg-ink text-on-ink"
                                       : "border-line-strong bg-paper hover:border-ink",
                                   )}
                                 >

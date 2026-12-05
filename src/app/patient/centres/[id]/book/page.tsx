@@ -179,7 +179,7 @@ export default function BookingPage() {
                             aria-pressed={active}
                             className={cn(
                               "flex min-w-[92px] flex-col items-start border px-3 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45",
-                              active ? "border-ink bg-ink text-white" : "border-line-strong bg-paper hover:border-ink",
+                              active ? "border-ink bg-ink text-on-ink" : "border-line-strong bg-paper hover:border-ink",
                             )}
                           >
                             <span className="text-[12px] opacity-80">{formatDate(s.date, "weekday").slice(0, 3)}</span>
@@ -209,7 +209,7 @@ export default function BookingPage() {
                             aria-pressed={time === s.time}
                             className={cn(
                               "h-12 border text-sm font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted disabled:line-through",
-                              time === s.time ? "border-ink bg-ink text-white" : "border-line-strong bg-paper hover:border-ink",
+                              time === s.time ? "border-ink bg-ink text-on-ink" : "border-line-strong bg-paper hover:border-ink",
                             )}
                           >
                             {formatTime(s.time)}
@@ -291,7 +291,7 @@ export default function BookingPage() {
                       </p>
                     </div>
                   </Panel>
-                  <div className="flex items-center gap-4 bg-amber p-4">
+                  <div className="flex items-center gap-4 bg-amber p-4 text-ink-static">
                     <TestArt code={t.testCode} category={t.test.category} className="h-16 w-auto shrink-0" />
                     <div className="text-[13px] leading-snug">
                       <div className="font-semibold">Before you go</div>

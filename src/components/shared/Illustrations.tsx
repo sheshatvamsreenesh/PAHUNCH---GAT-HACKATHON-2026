@@ -4,7 +4,7 @@ import type { TestCategory } from "@/types";
  * Minimal line illustrations in the style of the patient reference:
  * 3px ink strokes, one flat accent colour, generous negative space.
  */
-const S = { fill: "none", stroke: "#171717", strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const S = { fill: "none", stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
 export function BloodTubeArt({ className = "h-[110px] w-auto" }: { className?: string }) {
   return (
@@ -38,11 +38,11 @@ export function XRayArt({ className = "h-[110px] w-auto" }: { className?: string
 export function StethoscopeArt({ className = "h-[110px] w-auto" }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 110" className={className} aria-hidden>
-      <circle cx="36" cy="8" r="4" fill="#171717" />
-      <circle cx="84" cy="8" r="4" fill="#171717" />
+      <circle cx="36" cy="8" r="4" fill="currentColor" />
+      <circle cx="84" cy="8" r="4" fill="currentColor" />
       <path d="M36 10 v30 a24 24 0 0 0 48 0 v-30" {...S} />
       <path d="M60 64 v14 a16 16 0 0 0 32 0 v-14" {...S} />
-      <circle cx="92" cy="58" r="9" fill="#f6b928" stroke="#171717" strokeWidth={3} />
+      <circle cx="92" cy="58" r="9" fill="#f6b928" stroke="currentColor" strokeWidth={3} />
     </svg>
   );
 }
@@ -101,7 +101,7 @@ export function TestArt({ code, category, className }: { code?: string; category
 
 /** Small square icon for test rows: line glyph in a bordered box. */
 export function TestGlyph({ category, code, filled }: { category: TestCategory; code?: string; filled?: boolean }) {
-  const stroke = filled ? "#fffdf7" : "#171717";
+  const stroke = filled ? "var(--color-on-ink)" : "var(--color-ink)";
   const p = { fill: "none", stroke, strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   let glyph;
   if (code === "CXR" || category === "imaging") {

@@ -157,7 +157,7 @@ export default function PatientDashboard() {
                               <TestGlyph category={test.test.category} code={test.testCode} filled={toBook} />
                               {done && (
                                 <span className="absolute -bottom-2 -left-2 inline-flex size-[18px] items-center justify-center rounded-full border-[1.5px] border-ink bg-teal">
-                                  <Check className="size-2.5 text-paper" strokeWidth={4} />
+                                  <Check className="size-2.5 text-ink-static" strokeWidth={4} />
                                 </span>
                               )}
                             </span>

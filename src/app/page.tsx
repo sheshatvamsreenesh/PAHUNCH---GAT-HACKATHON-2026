@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BloodTubeArt, StethoscopeArt, XRayArt } from "@/components/shared/Illustrations";
 import { DemoSettingsPanel } from "@/components/shared/DemoSettingsPanel";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 export const metadata: Metadata = { title: "Choose a portal" };
 
@@ -12,7 +13,7 @@ const portals = [
     name: "Hospital",
     persona: "Dr. Anjali Sinha · District Hospital, Muzaffarpur",
     does: "Writes the discharge plan, prescribes tests, reviews reports as they come back.",
-    tone: "bg-paper",
+    tone: "bg-paper text-ink",
     art: <StethoscopeArt className="h-[96px] w-auto" />,
   },
   {
@@ -21,7 +22,7 @@ const portals = [
     name: "Patient",
     persona: "Ramesh Kumar, 61 · Mushahari block",
     does: "Sees each prescribed test as a task, finds a verified centre, books, gets reports.",
-    tone: "bg-amber",
+    tone: "bg-amber text-ink-static",
     art: <BloodTubeArt className="h-[96px] w-auto" />,
   },
   {
@@ -30,7 +31,7 @@ const portals = [
     name: "Pahunch team",
     persona: "Vikram Tiwari · Verification lead",
     does: "Checks centres in person, investigates complaints, keeps trust scores honest.",
-    tone: "bg-teal",
+    tone: "bg-teal text-ink-static",
     art: <XRayArt className="h-[96px] w-auto" />,
   },
 ];
@@ -49,9 +50,12 @@ const flow = [
 export default function Home() {
   return (
     <div className="mx-auto min-h-dvh max-w-[1240px] px-5 pb-16 pt-8 sm:px-8">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-3">
         <span className="heading text-[26px] tracking-[-0.045em]">Pahunch</span>
-        <span className="bg-amber-soft px-2.5 py-1 text-[12px] font-semibold text-amber-deep">Synthetic demo data</span>
+        <div className="flex items-center gap-2.5">
+          <span className="bg-amber-soft px-2.5 py-1 text-[12px] font-semibold text-amber-deep">Synthetic demo data</span>
+          <ThemeToggle />
+        </div>
       </header>
 
       <section className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">

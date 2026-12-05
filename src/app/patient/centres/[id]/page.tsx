@@ -62,7 +62,7 @@ export default function CentreDetailPage() {
                         Book {task.test.name}
                       </ButtonLink>
                     )}
-                    <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="inline-flex h-11 items-center gap-2 border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-white">
+                    <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="inline-flex h-11 items-center gap-2 border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-on-ink">
                       <Phone className="size-4" aria-hidden /> Call {c.phone}
                     </a>
                   </>

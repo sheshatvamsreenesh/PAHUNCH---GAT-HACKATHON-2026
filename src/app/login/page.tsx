@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/shared/Form";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 const DEMO = [
   { role: "Patient", email: "patient@pahunch.demo", password: "Patient@123" },
@@ -61,9 +62,12 @@ function LoginForm() {
   return (
     <main className="mx-auto grid min-h-dvh max-w-5xl gap-12 px-5 py-12 lg:grid-cols-[1fr_380px] lg:items-center">
       <section>
-        <Link href="/" className="heading text-[26px]">
-          Pahunch
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="heading text-[26px]">
+            Pahunch
+          </Link>
+          <ThemeToggle />
+        </div>
         <h1 className="display mt-8 text-[44px] leading-[1.02] sm:text-[56px]">Sign in</h1>
         <p className="mt-4 max-w-[46ch] text-[16px] text-ink-2">Patients, hospital staff and the Pahunch verification team each see their own portal.</p>
         <form onSubmit={submit} className="mt-8 max-w-md space-y-4" noValidate>

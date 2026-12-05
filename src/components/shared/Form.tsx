@@ -152,8 +152,8 @@ export function Checkbox({
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
         <span
           className={cn(
-            "inline-flex size-5 items-center justify-center border-[1.5px] border-ink transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy",
-            checked ? "bg-ink text-white" : "bg-paper",
+            "inline-flex size-5 items-center justify-center border-[1.5px] border-ink transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy-deep",
+            checked ? "bg-ink text-on-ink" : "bg-paper",
           )}
           aria-hidden
         >
@@ -202,7 +202,7 @@ export function ChoiceGroup<V extends string>({
             <label
               key={o.value}
               className={cn(
-                "flex cursor-pointer items-start gap-3 border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy",
+                "flex cursor-pointer items-start gap-3 border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy-deep",
                 active ? "border-ink bg-paper shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line-strong bg-paper/60 hover:border-ink",
               )}
             >

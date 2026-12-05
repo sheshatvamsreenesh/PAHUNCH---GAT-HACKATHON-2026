@@ -165,7 +165,7 @@ export default function FindCentrePage() {
               }))}
             />
           )}
-          <div className="bg-amber p-5">
+          <div className="bg-amber p-5 text-ink-static">
             <h2 className="heading text-[22px] leading-[1.05]">What the trust score means</h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] leading-snug">
               <li>Was the listing right when patients arrived?</li>

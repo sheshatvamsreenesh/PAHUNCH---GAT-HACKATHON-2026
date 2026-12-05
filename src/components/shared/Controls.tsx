@@ -102,11 +102,11 @@ export function ToggleChip({
       onClick={onClick}
       className={cn(
         "inline-flex h-10 items-center gap-2 border px-3.5 text-[13px] font-semibold transition-colors",
-        active ? "border-ink bg-ink text-white" : "border-ink bg-transparent text-ink hover:bg-paper",
+        active ? "border-ink bg-ink text-on-ink" : "border-ink bg-transparent text-ink hover:bg-paper",
       )}
     >
       {children}
-      {count !== undefined && <span className={cn("tabular-nums", active ? "text-white/70" : "text-muted")}>{count}</span>}
+      {count !== undefined && <span className={cn("tabular-nums", active ? "text-on-ink/70" : "text-muted")}>{count}</span>}
     </button>
   );
 }

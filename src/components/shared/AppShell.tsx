@@ -9,6 +9,7 @@ import { cn } from "@/lib/format";
 import { LanguageProvider, useT, type DictKey } from "@/lib/i18n";
 import { Avatar } from "./Badge";
 import { PageSkeleton } from "./States";
+import { ThemeToggle } from "./ThemeToggle";
 
 export interface NavItem {
   href: string;
@@ -159,7 +160,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[200px_minmax(0,1fr)]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-on-ink">
         Skip to content
       </a>
 
@@ -180,7 +181,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
       {/* Mobile drawer */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" className="absolute inset-0 bg-ink/40" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <button type="button" className="absolute inset-0 bg-black/50" aria-label="Close menu" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[280px] animate-fade-in flex-col overflow-y-auto bg-rail px-5 pb-6 pt-6">
             <div className="flex items-start justify-between">
               <Brand href={config.homeHref} subtitle={config.subtitle} />
@@ -211,6 +212,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
             <TopSearch placeholder={placeholder} href={config.searchHref} className="hidden min-w-0 flex-1 md:flex lg:max-w-md" />
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden items-center gap-2 xl:flex">{config.chips}</div>
+              <ThemeToggle />
               <LanguageToggle />
               <Link href={config.homeHref} title={`${config.user.name} · ${config.user.title}`} aria-label={`Signed in as ${config.user.name}`}>
                 <Avatar initials={config.user.initials} />
@@ -262,16 +264,16 @@ export function AppShell({ config, children }: { config: ShellConfig; children: 
 /** Amber card at the foot of the sidebar. */
 export function PromoCard({ title, body, action }: { title: ReactNode; body: ReactNode; action: ReactNode }) {
   return (
-    <div className="bg-amber p-4">
-      <div className="heading text-[20px] leading-[1.05]">{title}</div>
-      <p className="mt-3 text-[12px] leading-snug text-ink">{body}</p>
+    <div className="bg-amber p-4 text-ink-static">
+      <div className="heading text-[20px] leading-[1.05] text-ink-static">{title}</div>
+      <p className="mt-3 text-[12px] leading-snug text-ink-static">{body}</p>
       <div className="mt-4">{action}</div>
     </div>
   );
 }
 
 export function PromoAction({ href, onClick, children }: { href?: string; onClick?: () => void; children: ReactNode }) {
-  const cls = "flex h-11 w-full items-center justify-between bg-paper px-3 text-[13px] font-semibold text-ink hover:bg-white";
+  const cls = "flex h-11 w-full items-center justify-between bg-paper px-3 text-[13px] font-semibold text-ink hover:bg-panel";
   const arrow = (
     <span aria-hidden className="text-[13px]">
       ↗

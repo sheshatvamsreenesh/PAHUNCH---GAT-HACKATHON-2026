@@ -35,7 +35,7 @@ function TestCard({ t, doctor }: { t: MyTest; doctor: string }) {
   return (
     <article className={cn("border bg-paper", t.isOverdue ? "border-danger/50" : "border-line")}>
       <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-[120px_minmax(0,1fr)]">
-        <div className={cn("hidden items-center justify-center md:flex", t.status === "not-booked" ? "bg-amber" : isDone(t) ? "bg-teal-soft" : "bg-panel")}>
+        <div className={cn("hidden items-center justify-center md:flex", t.status === "not-booked" ? "bg-amber text-ink-static" : isDone(t) ? "bg-teal-soft text-ink" : "bg-panel text-ink")}>
           <TestArt code={t.testCode} category={t.test.category} className="h-[84px] w-auto" />
         </div>
         <div className="min-w-0">
