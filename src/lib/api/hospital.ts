@@ -119,7 +119,7 @@ export function getPatientDetail(id: string) {
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
       followUps: db.followUps.filter((f) => f.patientId === id).map((f) => followUpView(db, f)),
       reports: db.reports.filter((r) => r.patientId === id).map((r) => reportView(db, r)),
-      reminders: db.reminders.filter((r) => r.patientId === id),
+      reminders: db.reminders.filter((r) => r.patientId === id).sort((a, b) => b.at.localeCompare(a.at)),
     };
   });
 }
@@ -363,6 +363,8 @@ export function getFollowUpBoard() {
 export function updateFollowUpStatus(id: string, status: "completed" | "missed" | "cancelled") {
   return mutate((db) => {
     const f = db.followUps.find((x) => x.id === id);
-    if (f) f.status = status;
+    if (!f) throw new Error("Follow-up not found");
+    f.status = status;
+    return true;
   });
 }
