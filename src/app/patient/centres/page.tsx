@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { SearchInput, ToggleChip, FilterSelect } from "@/components/shared/Controls";
 import { LeafletMap } from "@/components/shared/LeafletMap";
+import { findCity, type City } from "@/data/cities";
 import { EmptyState, ErrorState, ListSkeleton, Skeleton } from "@/components/shared/States";
 import { CentreCard } from "@/components/patient/CentreCard";
 import { useQuery } from "@/hooks/useQuery";
@@ -32,6 +33,8 @@ export default function FindCentrePage() {
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number }>();
   const [external, setExternal] = useState<NearbyResponse>();
   const [areaSearch, setAreaSearch] = useState("");
+  // Major-city search: centres the map and heading even when OpenStreetMap discovery fails.
+  const [city, setCity] = useState<City>();
   const [nearbyLoading, setNearbyLoading] = useState(false);
   const [nearbyError, setNearbyError] = useState("");
 
@@ -64,8 +67,10 @@ export default function FindCentrePage() {
     router.replace(`/patient/centres?${sp.toString()}`);
   };
 
-  const area = external?.areaLabel ?? q.data?.patientArea ?? "you";
-  const results = q.data?.results ?? [];
+  const area = city?.name ?? external?.areaLabel ?? q.data?.patientArea ?? "you";
+  // With a searched city, only Pahunch centres actually near it are shown (no Muzaffarpur cards for Mumbai).
+  const results = useMemo(() => (q.data?.results ?? []).filter((c) => !city || c.distanceKm <= 50), [q.data, city]);
+  const hiddenNear = useMemo(() => (q.data?.hidden ?? []).filter((c) => !city || c.distanceKm <= 50), [q.data, city]);
   const verifiedCount = results.filter((r) => r.verificationStatus !== "pending").length;
   const bookHref = (centreId: string) =>
     `/patient/centres/${centreId}/book${myTest ? `?for=${myTest.id}` : testCode ? `?test=${testCode}` : ""}`;
@@ -83,12 +88,22 @@ export default function FindCentrePage() {
       const body = (await response.json()) as NearbyResponse | { error?: string };
       if (!response.ok || !("listings" in body)) throw new Error("error" in body ? body.error : "Nearby search failed.");
       setExternal(body);
-      setUserCoords(body.center);
+      if (!("area" in payload) || !findCity(payload.area)) setUserCoords(body.center);
     } catch (error) {
       setNearbyError(error instanceof Error ? error.message : "Live discovery is temporarily unavailable.");
     } finally {
       setNearbyLoading(false);
     }
+  };
+
+  const searchArea = () => {
+    const text = areaSearch.trim();
+    if (!text) return;
+    const match = findCity(text);
+    setExternal(undefined);
+    setCity(match);
+    if (match) setUserCoords({ lat: match.lat, lng: match.lng });
+    void discover({ area: text });
   };
 
   const findNearby = () => {
@@ -98,18 +113,25 @@ export default function FindCentrePage() {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => void discover({ lat: coords.latitude, lng: coords.longitude }),
+      ({ coords }) => {
+        // Centre on the real GPS position first, even if external discovery then fails.
+        setCity(undefined);
+        setExternal(undefined);
+        setUserCoords({ lat: coords.latitude, lng: coords.longitude });
+        void discover({ lat: coords.latitude, lng: coords.longitude });
+      },
       (error) => setNearbyError(error.code === error.PERMISSION_DENIED ? "Location permission was denied. Search by area instead." : "Could not read your location. Search by area instead."),
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
     );
   };
 
   const mapPins = useMemo(() => [
-    ...(q.data?.results ?? []).filter((c) => typeof c.lat === "number" && typeof c.lng === "number").map((c) => ({ id: c.id, label: c.name, lat: c.lat!, lng: c.lng!, kind: "verified" as const, selected: selected === c.id })),
-    ...(q.data?.hidden ?? []).filter((c) => typeof c.lat === "number" && typeof c.lng === "number").map((c) => ({ id: c.id, label: c.name, lat: c.lat!, lng: c.lng!, kind: "verified" as const, selected: selected === c.id })),
+    ...results.filter((c) => typeof c.lat === "number" && typeof c.lng === "number").map((c) => ({ id: c.id, label: c.name, lat: c.lat!, lng: c.lng!, kind: "verified" as const, selected: selected === c.id })),
+    ...hiddenNear.filter((c) => typeof c.lat === "number" && typeof c.lng === "number").map((c) => ({ id: c.id, label: c.name, lat: c.lat!, lng: c.lng!, kind: "verified" as const, selected: selected === c.id })),
     ...(external?.listings ?? []).map((c) => ({ id: c.id, label: c.name, lat: c.lat, lng: c.lng, kind: "external" as const, selected: selected === c.id })),
-    ...(userCoords ? [{ id: "user-location", label: "Your selected location", ...userCoords, kind: "you" as const }] : []),
-  ], [q.data, external, selected, userCoords]);
+    ...(city ? [{ id: `demo-${city.name}`, label: `[DEMO] Sample Diagnostic Centre — ${city.name} (illustrative city-centre point, not a real address)`, lat: city.lat, lng: city.lng, kind: "demo" as const, selected: selected === `demo-${city.name}` }] : []),
+    ...(userCoords && !city ? [{ id: "user-location", label: "Your selected location", ...userCoords, kind: "you" as const }] : []),
+  ], [results, hiddenNear, external, selected, userCoords, city]);
 
   return (
     <div>
@@ -170,7 +192,7 @@ export default function FindCentrePage() {
             <button type="button" onClick={findNearby} disabled={nearbyLoading} className="h-10 border border-ink px-4 text-sm font-semibold disabled:opacity-60">
               {nearbyLoading ? "Searching…" : "Find external places near me"}
             </button>
-            <form className="flex min-w-[min(100%,360px)] flex-1 gap-2" onSubmit={(event) => { event.preventDefault(); if (areaSearch.trim()) void discover({ area: areaSearch.trim() }); }}>
+            <form className="flex min-w-[min(100%,360px)] flex-1 gap-2" onSubmit={(event) => { event.preventDefault(); searchArea(); }}>
               <input value={areaSearch} onChange={(event) => setAreaSearch(event.target.value)} placeholder="Search an area or town" aria-label="Search an area or town" className="h-10 min-w-0 flex-1 border border-line-strong bg-paper px-3 text-sm text-ink placeholder:text-muted" />
               <button type="submit" disabled={nearbyLoading || areaSearch.trim().length < 2} className="h-10 border border-ink px-4 text-sm font-semibold disabled:opacity-50"><Tx>Search area</Tx></button>
             </form>
@@ -188,7 +210,23 @@ export default function FindCentrePage() {
             <ErrorState error={q.error} onRetry={q.refetch} />
           ) : (
             <div className="space-y-3">
-              {results.length === 0 && (
+              {city && results.length === 0 && (
+                <p className="border border-line bg-panel p-4 text-sm font-semibold" data-testid="no-verified-in-city">
+                  No Pahunch-verified centres listed in this city yet.
+                </p>
+              )}
+              {city && (
+                <article className="border-2 border-dashed border-purple bg-paper p-4" data-testid="demo-listing" aria-label="Demo data, not a real centre">
+                  <div className="inline-block bg-purple px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-paper">DEMO DATA — NOT A REAL OR VERIFIED CENTRE</div>
+                  <h3 className="heading mt-2 text-[20px]">[DEMO] Sample Diagnostic Centre — {city.name}</h3>
+                  <p className="mt-1 text-[13px] text-ink-2">
+                    Shown only to demonstrate map coverage in {city.name}. The map marker is an illustrative city-centre point, not a facility address.
+                    There is no phone number, address, trust score, availability, price or booking for this listing.
+                  </p>
+                  <p className="mt-2 text-[12px] text-muted">Booking is not available for demo listings.</p>
+                </article>
+              )}
+              {!city && results.length === 0 && (
                 <EmptyState
                   title="No centre matches all your filters"
                   body={near ? "Try turning off “Within 15 km”, or search another area." : "Try another test or turn off a filter."}
@@ -197,13 +235,13 @@ export default function FindCentrePage() {
               {results.map((c) => (
                 <CentreCard key={c.id} c={c} testCode={testCode || undefined} selected={selected === c.id} onSelect={() => setSelected(c.id)} bookHref={bookHref(c.id)} />
               ))}
-              {q.data && q.data.hidden.length > 0 && (
+              {hiddenNear.length > 0 && (
                 <div className="pt-4">
                   <div className="mb-3 text-[13px] text-muted">
-                    Not shown as available today ({q.data.hidden.length}). We show why, so you don&apos;t travel for nothing.
+                    Not shown as available today ({hiddenNear.length}). We show why, so you don&apos;t travel for nothing.
                   </div>
                   <div className="space-y-3">
-                    {q.data.hidden.map((c) => (
+                    {hiddenNear.map((c) => (
                       <CentreCard key={c.id} c={c} testCode={testCode || undefined} hiddenReason={c.reason} selected={selected === c.id} onSelect={() => setSelected(c.id)} />
                     ))}
                   </div>

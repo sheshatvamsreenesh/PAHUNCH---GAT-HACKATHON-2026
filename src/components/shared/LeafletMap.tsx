@@ -8,7 +8,7 @@ export interface GeoMapPin {
   label: string;
   lat: number;
   lng: number;
-  kind: "verified" | "external" | "you";
+  kind: "verified" | "external" | "you" | "demo";
   selected?: boolean;
 }
 
@@ -61,7 +61,7 @@ export function LeafletMap({ pins, center, onSelect, className = "" }: {
       layer.clearLayers();
       for (const pin of pins) {
         if (!Number.isFinite(pin.lat) || !Number.isFinite(pin.lng)) continue;
-        const colour = pin.kind === "you" ? "#172b3a" : pin.kind === "external" ? "#b45309" : "#0f766e";
+        const colour = pin.kind === "you" ? "#172b3a" : pin.kind === "external" ? "#b45309" : pin.kind === "demo" ? "#7c3aed" : "#0f766e";
         const marker = L.circleMarker([pin.lat, pin.lng], {
           radius: pin.selected ? 9 : pin.kind === "you" ? 7 : 6,
           color: "#fffdf7", weight: 2, fillColor: colour, fillOpacity: 1,
@@ -69,7 +69,7 @@ export function LeafletMap({ pins, center, onSelect, className = "" }: {
         if (pin.kind !== "you") marker.on("click", () => onSelectRef.current?.(pin.id));
         marker.addTo(layer);
       }
-      if (center) map.setView([center.lat, center.lng], Math.max(map.getZoom(), 12));
+      if (center) map.setView([center.lat, center.lng], 12);
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [pins, center]);
