@@ -117,7 +117,7 @@ export function getCentreAdmin(id: string) {
 export function setAvailableTodayVisibility(id: string, hidden: boolean, reason?: string) {
   return mutate((db) => {
     const c = db.centres.find((x) => x.id === id);
-    if (!c) return;
+    if (!c) return false;
     c.hiddenFromAvailableToday = hidden;
     c.hiddenReason = hidden ? reason : undefined;
     db.adminActivity.unshift({
@@ -128,6 +128,7 @@ export function setAvailableTodayVisibility(id: string, hidden: boolean, reason?
       portal: "admin",
       href: `/admin/centres/${c.id}`,
     });
+    return true;
   });
 }
 
