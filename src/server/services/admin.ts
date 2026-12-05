@@ -8,9 +8,10 @@ import type {
   VerificationStatus,
   VisitReason,
 } from "@/types";
-import { DEMO_SESSION } from "@/lib/session";
+import { currentUser, session as DEMO_SESSION } from "../context";
+import { getDb } from "../db";
 import { addDays, daysFromToday, formatDate, now, today } from "@/lib/format";
-import { mutate, newId, readDb, respond, type DemoDB } from "./store";
+import { ApiError, mutate, newId, readDb, respond, type DemoDB } from "./store";
 import {
   OPEN_COMPLAINT_STATUSES,
   centreById,
@@ -252,8 +253,10 @@ type EntryKind = "notes" | "centreResponses" | "correctiveActions";
 export function addComplaintEntry(id: string, kind: EntryKind, text: string, author?: string) {
   return mutate((db) => {
     const c = db.complaints.find((x) => x.id === id);
-    if (!c) throw new Error("Complaint not found");
-    const entry = { id: newId("e"), at: now(), author: author || currentAdmin(db).name, text };
+    if (!c) throw new ApiError("Complaint not found", "not_found", 404);
+    if (!Array.isArray(c[kind])) throw new ApiError("Unknown entry type");
+    if (typeof text !== "string" || !text.trim()) throw new ApiError("Write something first");
+    const entry = { id: newId("e"), at: now(), author: author || currentAdmin(db).name, text: text.trim() };
     c[kind].push(entry);
     if (kind === "notes" && c.status === "new") c.status = "under-review";
     return entry;
@@ -264,7 +267,7 @@ export function addComplaintEntry(id: string, kind: EntryKind, text: string, aut
 export function updateComplaint(id: string, patch: { status?: ComplaintStatus; assignedTo?: string }) {
   return mutate((db) => {
     const c = db.complaints.find((x) => x.id === id);
-    if (!c) throw new Error("Complaint not found");
+    if (!c) throw new ApiError("Complaint not found", "not_found", 404);
     if (patch.status) c.status = patch.status;
     if (patch.assignedTo) c.assignedTo = patch.assignedTo;
     return c;
@@ -275,7 +278,7 @@ export function updateComplaint(id: string, patch: { status?: ComplaintStatus; a
 export function closeComplaint(id: string, outcome: "resolved" | "rejected", note: string) {
   return mutate((db) => {
     const c = db.complaints.find((x) => x.id === id);
-    if (!c) throw new Error("Complaint not found");
+    if (!c) throw new ApiError("Complaint not found", "not_found", 404);
     c.status = outcome;
     c.closingNote = note;
     db.adminActivity.unshift({
@@ -320,7 +323,7 @@ export function scheduleVisit(input: { centreId: string; date: string; assignedT
 export function updateVisit(id: string, patch: { assignedTo?: string; date?: string; status?: "cancelled" }) {
   return mutate((db) => {
     const v = db.visits.find((x) => x.id === id);
-    if (!v) throw new Error("Visit not found");
+    if (!v) throw new ApiError("Visit not found", "not_found", 404);
     Object.assign(v, patch);
     return v;
   });
@@ -367,11 +370,11 @@ export function previewScore(scores: TrustComponentScores, weights: Record<keyof
   return Math.round((total * 100) / sum);
 }
 
-/** PUT /admin/trust-model (DEMO: changes this tab only) */
+/** PUT /admin/trust-model */
 export function saveTrustWeights(weights: Record<keyof TrustComponentScores, number>) {
   return mutate((db) => {
     db.trustScoreModel.components = db.trustScoreModel.components.map((c) => ({ ...c, weight: weights[c.key] }));
-    db.trustScoreModel.version = "draft (unsaved demo)";
+    db.trustScoreModel.version = `custom (${today()})`;
     db.trustScoreModel.updatedAt = today();
     return db.trustScoreModel;
   });
@@ -382,3 +385,54 @@ export function listStaff() {
 }
 
 export { computeTrustScore };
+
+/* ------------------------------------------------------------------ */
+/* Accounts: approval and suspension                                   */
+/* ------------------------------------------------------------------ */
+
+export interface AccountRow {
+  id: string;
+  email: string;
+  name: string;
+  role: "patient" | "hospital" | "admin";
+  status: "active" | "pending" | "suspended";
+  organisation?: string;
+  createdAt: string;
+  lastLoginAt?: string;
+}
+
+/** GET /admin/users */
+export async function listAccounts(filters: { status?: "all" | AccountRow["status"]; role?: "all" | AccountRow["role"] } = {}) {
+  const rows = getDb()
+    .prepare(
+      `SELECT u.id, u.email, u.name, u.role, u.status, u.created_at AS createdAt, u.last_login_at AS lastLoginAt, json_extract(h.data, '$.name') AS organisation
+       FROM users u LEFT JOIN hospitals h ON h.id = u.hospital_id ORDER BY (u.status = 'pending') DESC, u.created_at DESC`,
+    )
+    .all() as (AccountRow & { organisation: string | null; lastLoginAt: string | null })[];
+  const accounts = rows
+    .map((r) => ({ ...r, organisation: r.organisation ?? undefined, lastLoginAt: r.lastLoginAt ?? undefined }))
+    .filter((r) => (!filters.status || filters.status === "all" || r.status === filters.status) && (!filters.role || filters.role === "all" || r.role === filters.role));
+  const all = rows.length;
+  const pending = rows.filter((r) => r.status === "pending").length;
+  return { accounts, counts: { all, pending } };
+}
+
+/** PATCH /admin/users/:id { status } — approve a pending hospital account, suspend or reactivate. */
+export async function setAccountStatus(userId: string, status: "active" | "suspended") {
+  if (status !== "active" && status !== "suspended") throw new ApiError("Invalid status");
+  const me = currentUser();
+  if (userId === me.id) throw new ApiError("You cannot change your own account.", "forbidden", 403);
+  const sql = getDb();
+  const target = sql.prepare("SELECT id, name, role, status FROM users WHERE id = ?").get(userId) as
+    | { id: string; name: string; role: string; status: string }
+    | undefined;
+  if (!target) throw new ApiError("Account not found", "not_found", 404);
+  if (target.role === "admin") throw new ApiError("Admin accounts are managed outside the app.", "forbidden", 403);
+  const verb = target.status === "pending" && status === "active" ? "Approved" : status === "suspended" ? "Suspended" : "Reactivated";
+  return mutate((db) => {
+    sql.prepare("UPDATE users SET status = ? WHERE id = ?").run(status, userId);
+    if (status === "suspended") sql.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+    db.adminActivity.unshift({ id: newId("a"), at: new Date().toISOString(), actor: me.name, text: `${verb} the ${target.role} account of ${target.name}.`, portal: "admin", href: "/admin/users" });
+    return { id: userId, status };
+  });
+}

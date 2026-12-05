@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Pencil, Plus, Smartphone, Trash2, X } from "lucide-react";
+import { CheckCircle2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button, ButtonLink, IconButton } from "@/components/shared/Button";
 import { Checkbox, FormSection, SelectField, TextArea, TextInput } from "@/components/shared/Form";
 import { DemoNote } from "@/components/shared/Misc";
@@ -11,7 +11,6 @@ import { KeyValue, PageHeader, Panel } from "@/components/shared/Surfaces";
 import { useToast } from "@/components/shared/Toast";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { hospitalApi } from "@/lib/api";
-import { DEMO_SESSION } from "@/lib/session";
 import type { AppointmentMode, DischargePlanInput, Medication } from "@/types";
 import { addDays, cn, formatDate, formatTime, plural, today } from "@/lib/format";
 
@@ -40,7 +39,7 @@ export default function NewDischargePlan() {
   const toast = useToast();
 
   const [patientId, setPatientId] = useState(sp.get("patient") ?? "");
-  const [doctorId, setDoctorId] = useState(DEMO_SESSION.hospitalUserId === "u-sinha" ? "d-sinha" : "");
+  const [doctorId, setDoctorId] = useState("");
   const [dischargeDate, setDischargeDate] = useState(today());
   const [diagnosis, setDiagnosis] = useState("");
   const [summary, setSummary] = useState("");
@@ -110,17 +109,13 @@ export default function NewDischargePlan() {
                   <div>
                     <h2 className="heading text-[26px]">{patient.name} has {plural(tests.length, "new test")}.</h2>
                     <p className="mt-2 text-[15px] text-ink-2">
-                      In the demo, the tests now appear in the patient portal and in your tracking list. {remindCaregiver && patient.caregiver ? `${patient.caregiver.name} gets copies of reminders.` : ""}
+                      The tests are saved and now appear in the patient&apos;s app and in your tracking list. {remindCaregiver && patient.caregiver ? `${patient.caregiver.name} gets copies of reminders.` : ""}
                     </p>
                     <div className="mt-6 flex flex-wrap gap-3">
                       <ButtonLink href={`/hospital/patients/${patient.id}`} arrow>
                         Open patient
                       </ButtonLink>
-                      {patient.id === DEMO_SESSION.patientId && (
-                        <ButtonLink href="/patient/tests" variant="secondary" icon={<Smartphone className="size-4" />}>
-                          See it as the patient
-                        </ButtonLink>
-                      )}
+
                       <Button
                         variant="ghost"
                         onClick={() => {
@@ -138,7 +133,7 @@ export default function NewDischargePlan() {
                         Create another
                       </Button>
                     </div>
-                    <DemoNote className="mt-5">No SMS was sent. The plan lives in this tab until you reload.</DemoNote>
+                    <DemoNote className="mt-5">Saved to the database. SMS delivery is not connected yet; the patient sees the plan when they sign in.</DemoNote>
                   </div>
                 </Panel>
               </div>
@@ -182,7 +177,7 @@ export default function NewDischargePlan() {
                     >
                       Publish plan
                     </Button>
-                    <DemoNote>Publishing changes data in this tab only.</DemoNote>
+                    
                   </div>
                 </div>
                 <PhonePreview name={patient.name.split(" ")[0]} tests={tests.map((t) => ({ name: testName(t.testCode), due: t.dueDate }))} signs={signs} />

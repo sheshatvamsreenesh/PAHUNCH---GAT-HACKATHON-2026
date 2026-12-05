@@ -1,4 +1,4 @@
-import type { MyTest } from "@/lib/api/patient";
+import type { MyTest } from "@/lib/api";
 import { addDays, formatDate, formatTime } from "@/lib/format";
 import type { Language } from "@/types";
 

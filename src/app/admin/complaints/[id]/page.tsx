@@ -142,7 +142,7 @@ export default function ComplaintDetail() {
                           >
                             {entryLabels[kind].button}
                           </Button>
-                          <DemoNote>Saved in this tab only.</DemoNote>
+                          <DemoNote>Saved to the complaint record.</DemoNote>
                         </div>
                       </section>
                     )}

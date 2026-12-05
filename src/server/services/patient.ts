@@ -11,9 +11,9 @@ import type {
   NewReviewInput,
   Review,
 } from "@/types";
-import { DEMO_SESSION } from "@/lib/session";
+import { session as DEMO_SESSION } from "../context";
 import { addDays, daysFromToday, formatDate, now, today } from "@/lib/format";
-import { mutate, newId, readDb, respond, type DemoDB } from "./store";
+import { ApiError, mutate, newId, readDb, respond, type DemoDB } from "./store";
 import {
   centreById,
   centreSummary,
@@ -283,10 +283,13 @@ export function getBookingContext(centreId: string, prescribedTestId?: string, t
  */
 export function requestBooking(input: BookingRequestInput) {
   return mutate((db) => {
-    const test = db.prescribedTests.find((t) => t.id === input.prescribedTestId);
-    if (!test) throw new Error("Test not found");
+    const test = db.prescribedTests.find((t) => t.id === input.prescribedTestId && t.patientId === DEMO_SESSION.patientId);
+    if (!test) throw new ApiError("Test not found", "not_found", 404);
+    if (!db.centres.some((c) => c.id === input.centreId)) throw new ApiError("Centre not found", "not_found", 404);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time)) throw new ApiError("Choose a valid date and time");
+    if (test.bookingId && db.bookings.some((b) => b.id === test.bookingId && b.status !== "cancelled")) throw new ApiError("This test is already booked. Cancel the booking first.", "conflict", 409);
     const id = newId("b");
-    const ref = `PH-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${test.testCode.slice(0, 3)}`;
+    const ref = `PH-${id.replace(/[^a-z0-9]/gi, "").slice(-4).toUpperCase()}-${test.testCode.slice(0, 3)}`;
     const booking = {
       id,
       ref,
@@ -318,8 +321,8 @@ export function requestBooking(input: BookingRequestInput) {
 /** DEMO ONLY: stands in for the centre accepting the request on their dashboard. */
 export function demoCentreConfirmsBooking(bookingId: string) {
   return mutate((db) => {
-    const b = db.bookings.find((x) => x.id === bookingId);
-    if (!b) return false;
+    const b = db.bookings.find((x) => x.id === bookingId && x.patientId === DEMO_SESSION.patientId);
+    if (!b) throw new ApiError("Booking not found", "not_found", 404);
     b.status = "confirmed";
     const t = db.prescribedTests.find((x) => x.id === b.prescribedTestId);
     if (t) t.status = "confirmed";
@@ -329,8 +332,8 @@ export function demoCentreConfirmsBooking(bookingId: string) {
 
 export function cancelBooking(bookingId: string) {
   return mutate((db) => {
-    const b = db.bookings.find((x) => x.id === bookingId);
-    if (!b) return false;
+    const b = db.bookings.find((x) => x.id === bookingId && x.patientId === DEMO_SESSION.patientId);
+    if (!b) throw new ApiError("Booking not found", "not_found", 404);
     b.status = "cancelled";
     const t = db.prescribedTests.find((x) => x.id === b.prescribedTestId);
     if (t) {
@@ -457,8 +460,9 @@ export function getAftercare() {
 
 export function acknowledgeReminder(id: string) {
   return mutate((db) => {
-    const r = db.reminders.find((x) => x.id === id);
-    if (r) r.acknowledged = true;
+    const r = db.reminders.find((x) => x.id === id && x.patientId === DEMO_SESSION.patientId);
+    if (!r) throw new ApiError("Reminder not found", "not_found", 404);
+    r.acknowledged = true;
     return true;
   });
 }

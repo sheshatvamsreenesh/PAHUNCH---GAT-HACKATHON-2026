@@ -152,7 +152,7 @@ export default function FeedbackPage() {
                     <Button type="submit" size="lg" loading={submit.pending}>
                       Send complaint
                     </Button>
-                    <DemoNote>Saved in this tab. It also appears in the Pahunch team portal.</DemoNote>
+                    <DemoNote>Saved. It also appears in the Pahunch team portal.</DemoNote>
                   </div>
                 </form>
                 <aside className="space-y-4">

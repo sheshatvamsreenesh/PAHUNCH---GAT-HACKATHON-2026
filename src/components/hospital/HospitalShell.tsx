@@ -7,7 +7,7 @@ import { Chip } from "@/components/shared/Badge";
 import { useToast } from "@/components/shared/Toast";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { hospitalApi } from "@/lib/api";
-import { plural } from "@/lib/format";
+import { initials, plural } from "@/lib/format";
 
 const nav: ShellConfig["nav"] = [
   { href: "/hospital", label: "Overview", icon: LayoutGrid, exact: true, fillActive: true },
@@ -55,7 +55,7 @@ export function RemindOverduePromo() {
   );
 }
 
-export function HospitalShell({ children }: { children: ReactNode }) {
+export function HospitalShell({ children, user }: { children: ReactNode; user: { name: string; title: string } }) {
   const config: ShellConfig = {
     homeHref: "/hospital",
     subtitle: "For hospitals",
@@ -64,7 +64,7 @@ export function HospitalShell({ children }: { children: ReactNode }) {
     searchPlaceholder: "Search a patient",
     searchHref: "/hospital/patients",
     chips: <Chips />,
-    user: { initials: "AS", name: "Dr. A. Sinha", title: "District Hospital, Muzaffarpur (demo)" },
+    user: { initials: initials(user.name), name: user.name, title: user.title },
   };
   return <AppShell config={config}>{children}</AppShell>;
 }

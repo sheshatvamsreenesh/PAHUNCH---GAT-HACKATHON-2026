@@ -73,7 +73,7 @@ export default function FindCentrePage() {
             <h1 className="display text-balance text-[40px] sm:text-[54px]">
               {testType ? `${testType.name} near ${area}` : `Centres near ${area}`}
             </h1>
-            <p className="mt-4 text-[15px] text-ink-2 sm:text-base">
+            <div className="mt-4 text-[15px] text-ink-2 sm:text-base">
               {q.loading ? (
                 <Skeleton className="h-5 w-72" />
               ) : (
@@ -82,7 +82,7 @@ export default function FindCentrePage() {
                   {near ? " within 15 km" : ""}. Ask them to confirm before you travel.
                 </>
               )}
-            </p>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filters">
             <ToggleChip active={today} onClick={() => setToday(!today)}>

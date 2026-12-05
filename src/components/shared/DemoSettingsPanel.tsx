@@ -21,24 +21,24 @@ export function DemoSettingsPanel() {
 
   return (
     <div className="bg-panel p-5">
-      <h2 className="heading text-[20px]">Prototype settings</h2>
+      <h2 className="heading text-[20px]">Developer settings</h2>
       <p className="mt-2 text-[13px] leading-relaxed text-muted">
-        For reviewing loading and error screens. Data access lives in <code className="text-ink">src/lib/api</code> and
-        returns mock data until the backend is connected.
+        For reviewing loading and error screens in this browser. Resetting restores the synthetic seed data for everyone
+        and needs a signed-in Pahunch admin.
       </p>
       <div className="mt-5 space-y-4">
         <Checkbox
           label="Simulate a slow network"
-          description="Every request waits about 2 seconds."
+          description="Adds about 2 seconds before each request."
           checked={slow}
           onChange={(v) => {
             setSlow(v);
-            setDemoSettings({ latencyMs: v ? 2200 : 320 });
+            setDemoSettings({ latencyMs: v ? 2200 : 0 });
           }}
         />
         <Checkbox
           label="Simulate network errors"
-          description="Every request fails, so you can see error states."
+          description="Requests fail before reaching the server, so you can see error states."
           checked={errors}
           onChange={(v) => {
             setErrors(v);
@@ -50,9 +50,13 @@ export function DemoSettingsPanel() {
         variant="secondary"
         size="sm"
         className="mt-6"
-        onClick={() => {
-          resetDemo();
-          toast.show({ title: "Demo data reset", body: "All portals are back to the starting data." });
+        onClick={async () => {
+          try {
+            await resetDemo();
+            toast.show({ title: "Demo data reset", body: "All portals are back to the starting data." });
+          } catch (e) {
+            toast.show({ title: "Could not reset", body: (e as Error).message, tone: "error" });
+          }
         }}
       >
         Reset demo data

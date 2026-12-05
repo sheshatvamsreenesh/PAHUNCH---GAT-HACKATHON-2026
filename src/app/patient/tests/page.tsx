@@ -14,7 +14,7 @@ import { TestProgress } from "@/components/patient/TestProgress";
 import { testName, testSentence } from "@/components/patient/copy";
 import { useMutation, useQuery } from "@/hooks/useQuery";
 import { patientApi } from "@/lib/api";
-import type { MyTest } from "@/lib/api/patient";
+import type { MyTest } from "@/lib/api";
 import { cn, formatDate, formatTime, relativeDue } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { reportStatus, testStatus } from "@/lib/status";

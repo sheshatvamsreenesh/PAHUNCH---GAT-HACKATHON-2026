@@ -1,7 +1,8 @@
 "use client";
 
-import { Building2, CalendarDays, ClipboardCheck, Clock3, ShieldCheck, SlidersHorizontal, TriangleAlert, Check } from "lucide-react";
+import { Building2, CalendarDays, ClipboardCheck, Clock3, ShieldCheck, SlidersHorizontal, TriangleAlert, Check, Users } from "lucide-react";
 import type { ReactNode } from "react";
+import { initials } from "@/lib/format";
 import { AppShell, PromoAction, PromoCard, type ShellConfig } from "@/components/shared/AppShell";
 import { Chip } from "@/components/shared/Badge";
 import { useQuery } from "@/hooks/useQuery";
@@ -14,6 +15,7 @@ const nav: ShellConfig["nav"] = [
   { href: "/admin/complaints", label: "Complaints", icon: TriangleAlert },
   { href: "/admin/visits", label: "Visit schedule", icon: CalendarDays },
   { href: "/admin/trust-score", label: "Score rules", icon: SlidersHorizontal },
+  { href: "/admin/users", label: "Users", icon: Users },
 ];
 
 function Chips() {
@@ -40,7 +42,7 @@ function RoutePromo() {
   );
 }
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({ children, user }: { children: ReactNode; user: { name: string; title: string } }) {
   const config: ShellConfig = {
     homeHref: "/admin",
     subtitle: "Admin and verification",
@@ -49,7 +51,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     searchPlaceholder: "Search a centre",
     searchHref: "/admin/centres",
     chips: <Chips />,
-    user: { initials: "VT", name: "Vikram Tiwari", title: "Verification lead (demo)" },
+    user: { initials: initials(user.name), name: user.name, title: user.title },
   };
   return <AppShell config={config}>{children}</AppShell>;
 }

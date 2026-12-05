@@ -257,7 +257,7 @@ export default function AdminCentreDetail() {
                 }
               >
                 <TextArea label="Reason shown to patients" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="e.g. X-ray reported not running by 2 patients. Our team is checking." hint="At least 10 characters. Write it in plain words." />
-                <DemoNote className="mt-4">Changes this tab only.</DemoNote>
+                <DemoNote className="mt-4">Saved to the database. Patients see the change.</DemoNote>
               </Modal>
             </>
           );

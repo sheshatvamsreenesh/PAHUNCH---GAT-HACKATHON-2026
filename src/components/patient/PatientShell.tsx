@@ -2,6 +2,7 @@
 
 import { Bell, CircleHelp, Clock3, FileText, House, ListChecks, MapPin, MessageSquareWarning, Check } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { initials } from "@/lib/format";
 import { AppShell, PromoAction, PromoCard, type ShellConfig } from "@/components/shared/AppShell";
 import { Chip } from "@/components/shared/Badge";
 import { useQuery } from "@/hooks/useQuery";
@@ -67,7 +68,7 @@ function CaregiverPromo() {
   );
 }
 
-export function PatientShell({ children }: { children: ReactNode }) {
+export function PatientShell({ children, user }: { children: ReactNode; user: { name: string; title: string } }) {
   const config: ShellConfig = {
     homeHref: "/patient",
     nav,
@@ -77,7 +78,7 @@ export function PatientShell({ children }: { children: ReactNode }) {
     searchPlaceholderKey: "search.placeholder",
     searchHref: "/patient/centres",
     chips: <Chips />,
-    user: { initials: "RK", name: "Ramesh Kumar", title: "Patient (demo)" },
+    user: { initials: initials(user.name), name: user.name, title: user.title },
   };
   return <AppShell config={config}>{children}</AppShell>;
 }

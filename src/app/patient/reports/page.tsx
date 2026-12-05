@@ -14,7 +14,7 @@ import { EmptyState, ListSkeleton, QueryView } from "@/components/shared/States"
 import { PageHeader, SectionHeading } from "@/components/shared/Surfaces";
 import { useToast } from "@/components/shared/Toast";
 import { useQuery } from "@/hooks/useQuery";
-import { patientApi, type ReportView } from "@/lib/api";
+import { downloadReportFile, patientApi, uploadReport, type ReportView } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { reportStatus } from "@/lib/status";
@@ -41,7 +41,9 @@ export default function ReportsPage() {
   const [openId, setOpenId] = useState<string | undefined>(sp.get("open") ?? undefined);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadTest, setUploadTest] = useState("");
-  const [fileName, setFileName] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileName = file?.name ?? "";
   const toast = useToast();
   const { lang } = useT();
 
@@ -52,6 +54,31 @@ export default function ReportsPage() {
   }, [sp]);
 
   const open = q.data?.reports.find((r) => r.id === openId);
+
+  async function download(r?: ReportView) {
+    if (!r) return;
+    try {
+      await downloadReportFile(r.id);
+    } catch (e) {
+      toast.show({ title: "Could not download", body: (e as Error).message, tone: "error" });
+    }
+  }
+
+  async function submitUpload() {
+    if (!file || !uploadTest) return;
+    setUploading(true);
+    try {
+      await uploadReport(uploadTest, file);
+      toast.show({ title: "Report added", body: "Your doctor can now see it." });
+      setUploadOpen(false);
+      setFile(null);
+      setUploadTest("");
+    } catch (e) {
+      toast.show({ title: "Report not added", body: (e as Error).message, tone: "error" });
+    } finally {
+      setUploading(false);
+    }
+  }
 
   return (
     <div className="pt-2 lg:pt-4">
@@ -116,7 +143,7 @@ export default function ReportsPage() {
                           size="sm"
                           variant="secondary"
                           icon={<Download className="size-4" />}
-                          onClick={() => toast.show({ title: "Download not available in the demo", body: r.fileName, demo: true })}
+                          onClick={() => download(r)}
                         >
                           Download
                         </Button>
@@ -157,7 +184,7 @@ export default function ReportsPage() {
         footer={
           <Button
             icon={<Download className="size-4" />}
-            onClick={() => toast.show({ title: "Download not available in the demo", body: open?.fileName, demo: true })}
+            onClick={() => download(open)}
           >
             Download
           </Button>
@@ -188,12 +215,9 @@ export default function ReportsPage() {
               Cancel
             </Button>
             <Button
-              disabled={!uploadTest || !fileName}
-              onClick={() => {
-                toast.show({ title: "Report not uploaded", body: `${fileName} stays on your device in the demo.`, demo: true });
-                setUploadOpen(false);
-                setFileName("");
-              }}
+              disabled={!uploadTest || !file}
+              loading={uploading}
+              onClick={submitUpload}
             >
               Add report
             </Button>
@@ -211,10 +235,10 @@ export default function ReportsPage() {
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-line-strong bg-paper px-6 py-10 text-center hover:border-ink">
             <Upload className="size-6 text-muted" aria-hidden />
             <span className="text-sm font-semibold">{fileName || "Take a photo or choose a file"}</span>
-            <span className="text-[12px] text-muted">PDF, JPG or PNG</span>
-            <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} />
+            <span className="text-[12px] text-muted">PDF, JPG or PNG, up to 10 MB</span>
+            <input type="file" accept="image/jpeg,image/png,application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </label>
-          <DemoNote>The file is not uploaded anywhere. Real uploads will go to secure storage once the backend is ready.</DemoNote>
+          <DemoNote>The file is stored on the Pahunch server and only you, your hospital and the Pahunch team can open it. The test must be booked first.</DemoNote>
         </div>
       </Modal>
     </div>

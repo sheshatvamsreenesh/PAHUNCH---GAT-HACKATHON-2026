@@ -97,7 +97,7 @@ export default function BookingPage() {
                 </div>
                 {!confirmed && (
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-dashed border-amber-deep/50 p-4">
-                    <DemoNote>The request is stored in this tab only. A real centre would accept it on its dashboard.</DemoNote>
+                    <DemoNote>The request is saved. Centres do not have a portal yet, so confirmation is simulated.</DemoNote>
                     <Button
                       variant="secondary"
                       size="sm"

@@ -102,7 +102,7 @@ export default function TrustScorePage() {
                           disabled={!dirty || sum !== 100}
                           loading={save.pending}
                           onClick={async () => {
-                            if (await save.run(w)) toast.show({ title: "Weights saved for this tab", body: "Every centre's score was recalculated.", demo: true });
+                            if (await save.run(w)) toast.show({ title: "Weights saved", body: "Every centre's score was recalculated.", demo: true });
                           }}
                         >
                           Save weights

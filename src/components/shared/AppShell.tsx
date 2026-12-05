@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, X, Repeat2 } from "lucide-react";
+import { LogOut, Menu, Search, X } from "lucide-react";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/format";
@@ -82,15 +82,24 @@ function Brand({ href, subtitle }: { href: string; subtitle?: string }) {
 }
 
 function SwitchPortal({ onNavigate }: { onNavigate?: () => void }) {
+  const [busy, setBusy] = useState(false);
   return (
-    <Link
-      href="/"
-      onClick={onNavigate}
-      className="mb-4 inline-flex items-center gap-2 px-1 text-[12px] font-medium text-muted hover:text-ink"
+    <button
+      type="button"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        onNavigate?.();
+        await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+        // Full reload on purpose: drops all cached client data from the old session.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/login";
+      }}
+      className="mb-4 inline-flex items-center gap-2 px-1 text-[12px] font-medium text-muted hover:text-ink disabled:opacity-60"
     >
-      <Repeat2 className="size-3.5" aria-hidden />
-      Switch portal (demo)
-    </Link>
+      <LogOut className="size-3.5" aria-hidden />
+      {busy ? "Signing out…" : "Sign out"}
+    </button>
   );
 }
 
@@ -203,7 +212,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden items-center gap-2 xl:flex">{config.chips}</div>
               <LanguageToggle />
-              <Link href={config.homeHref} title={`${config.user.name} · ${config.user.title}`} aria-label={`Signed in as ${config.user.name} (demo)`}>
+              <Link href={config.homeHref} title={`${config.user.name} · ${config.user.title}`} aria-label={`Signed in as ${config.user.name}`}>
                 <Avatar initials={config.user.initials} />
               </Link>
             </div>

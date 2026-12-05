@@ -51,7 +51,7 @@ export default function Home() {
     <div className="mx-auto min-h-dvh max-w-[1240px] px-5 pb-16 pt-8 sm:px-8">
       <header className="flex items-center justify-between">
         <span className="heading text-[26px] tracking-[-0.045em]">Pahunch</span>
-        <span className="bg-amber-soft px-2.5 py-1 text-[12px] font-semibold text-amber-deep">Frontend prototype · demo data</span>
+        <span className="bg-amber-soft px-2.5 py-1 text-[12px] font-semibold text-amber-deep">Synthetic demo data</span>
       </header>
 
       <section className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">
@@ -61,8 +61,9 @@ export default function Home() {
           </h1>
         </div>
         <p className="max-w-[52ch] text-[17px] leading-relaxed text-ink-2 lg:pb-2">
-          One platform, three views. Pick a role to explore its portal. There is no login: this picker only chooses which
-          demo user you see, and every change you make stays in this browser tab.
+          One platform, three views. Choose a portal and sign in. Each role sees only its own data, and every change is saved
+          to the database. <a href="/login" className="font-semibold text-ink underline">Sign in</a> or{" "}
+          <a href="/register" className="font-semibold text-ink underline">create an account</a>.
         </p>
       </section>
 
