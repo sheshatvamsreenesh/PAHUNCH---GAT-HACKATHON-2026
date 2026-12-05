@@ -17,5 +17,8 @@ export async function POST(req: NextRequest) {
   const given = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   const ok = given.length === secret.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret));
   if (!ok) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // Testing only: PAHUNCH_ALLOW_JOB_DATE=1 lets ?date=YYYY-MM-DD run the job "as of" another day.
+  const date = req.nextUrl.searchParams.get("date");
+  if (date && process.env.PAHUNCH_ALLOW_JOB_DATE === "1" && /^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json(generateReminders({}, date));
   return NextResponse.json(generateReminders());
 }

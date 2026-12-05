@@ -6,7 +6,8 @@ import { overpassQueryForNearby, parseNominatimResults, parseOverpassElements, t
 export const runtime = "nodejs";
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
-const OVERPASS = "https://overpass-api.de/api/interpreter";
+/** Override with OVERPASS_URL to use another public Overpass instance. */
+const OVERPASS = process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter";
 const CACHE_TTL = 10 * 60_000;
 const cache = new Map<string, { at: number; value: unknown }>();
 let lastUpstreamRequestAt = 0;

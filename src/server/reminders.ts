@@ -109,12 +109,12 @@ export function generateReminders(scope: { hospitalId?: string; patientId?: stri
       for (const t of myTests) {
         if (TAKEN.has(t.status)) continue;
         const name = types.get(t.testCode)?.name ?? t.testCode;
-        const offsets = [...rule.offsets, ...(rule.includeOverdue ? [-1] : [])];
+        // Before the due date only the latest timing that has arrived is created (no back-filled
+        // "3 days before" when the rule is approved 1 day before); after it, the overdue one.
+        const arrived = rule.offsets.filter((off) => addDays(t.dueDate, -off) <= today && today <= t.dueDate);
+        const offsets = [...(arrived.length ? [Math.min(...arrived)] : []), ...(rule.includeOverdue && today > t.dueDate ? [-1] : [])];
         for (const off of offsets) {
           const on = off === -1 ? addDays(t.dueDate, 1) : addDays(t.dueDate, -off);
-          if (on > today) continue; // not due yet
-          // Do not back-fill stale "3 days before" reminders for a test already past that point.
-          if (off >= 0 && today > t.dueDate) continue;
           for (const to of recipients) {
             const id = `auto:${t.id}:${t.dueDate}:${off}:${to}`;
             const r: Reminder = {

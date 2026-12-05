@@ -34,7 +34,7 @@ export function LeafletMap({ pins, center, onSelect, className = "" }: {
     void import("leaflet").then((L) => {
       if (disposed || !elementRef.current) return;
       map = L.map(elementRef.current, { scrollWheelZoom: true, zoomControl: true }).setView([26.12, 85.36], 9);
-      const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      const tiles = L.tileLayer(process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
       }).addTo(map);

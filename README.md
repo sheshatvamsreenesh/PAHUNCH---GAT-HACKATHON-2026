@@ -115,3 +115,23 @@ The demo date is fixed at **5 December 2026** (`DEMO_TODAY` in `src/data/mock/re
 Next.js 16 (App Router), React 19, better-sqlite3, TypeScript, Tailwind CSS v4, lucide-react icons, Recharts, Inter / Inter Tight / Noto Sans Devanagari via Fontsource (no external font requests).
 
 `cacheComponents` is off in `next.config.ts`: portal pages read the session cookie on every request.
+
+## Deadlines and reminders
+
+- Dates use the real Asia/Kolkata calendar. For a fixed demo date set `NEXT_PUBLIC_PAHUNCH_FIXED_DATE=YYYY-MM-DD` at build time.
+- Each hospital has one reminder rule (default: 3 days before, 1 day before, due date, and after the due date if not done).
+  Nothing is generated until hospital staff approve it on **Test tracking**; the approver, time and an audit entry are stored.
+- Reminders are in-app only (no SMS/WhatsApp/calls) and stored in the existing `reminders` table with deterministic ids,
+  so re-running never duplicates. They stop when a test is taken, its due date changes, or caregiver reminders are turned off.
+  Caregiver copies are created only when the patient has turned caregiver reminders on.
+- Scheduler: call the protected, idempotent job daily, e.g.
+  `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<host>/api/jobs/reminders`.
+  The job is disabled unless `CRON_SECRET` is set. Reminders are also generated when a patient opens Reminders.
+  For testing only, `PAHUNCH_ALLOW_JOB_DATE=1` allows `?date=YYYY-MM-DD`.
+
+## Map
+
+Leaflet with OpenStreetMap tiles (`NEXT_PUBLIC_MAP_TILE_URL` to change provider). Nearby external facilities come from
+Overpass (`OVERPASS_URL` to change instance) and area search from Nominatim, both called server-side, rate-limited and
+cached in memory. External places are labelled "Not yet verified by Pahunch" and cannot be booked. In a proxied
+environment the server needs `NODE_USE_ENV_PROXY=1` for outbound requests.
