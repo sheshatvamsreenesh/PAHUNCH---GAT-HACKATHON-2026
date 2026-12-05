@@ -355,7 +355,7 @@ export function flagReport(id: string, reason: string) {
     db.adminActivity.unshift({
       id: newId("a"),
       at: now(),
-      actor: db.hospitals[0].shortName,
+      actor: db.hospitals.find((h) => h.id === DEMO_SESSION.hospitalId)?.shortName ?? "Hospital",
       text: `Report ${r.bookingRef ?? r.id} flagged for investigation: ${reason}`,
       portal: "admin",
     });

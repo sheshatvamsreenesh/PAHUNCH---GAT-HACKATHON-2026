@@ -70,6 +70,10 @@ export async function POST(req: NextRequest) {
       db.hospitals.push(h);
     }
     db.staff.push({ id: staffId, name, initials: initials(name), role: "hospital", title, organisation: h.name });
+    // A brand-new hospital has no doctors yet, and patients and discharge plans need one, so the first staff member is listed as its first doctor.
+    const hid = h.id;
+    if (!db.doctors.some((d) => d.hospitalId === hid))
+      db.doctors.push({ id: newId("d"), hospitalId: hid, name, initials: initials(name), specialty: title });
     db.adminActivity.unshift({ id: newId("a"), at: now, actor: name, text: `New hospital account request from ${h.name}.`, portal: "admin", href: "/admin/users" });
     return h.id;
   });
