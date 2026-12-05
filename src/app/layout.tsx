@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/noto-sans-devanagari";
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { ToastProvider } from "@/components/shared/Toast";
 import { ThemeProvider } from "@/lib/theme";
