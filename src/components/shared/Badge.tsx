@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/format";
 import type { StatusMeta, Tone } from "@/lib/status";
+import { Tx } from "./Tx";
 
 export const toneDot: Record<Tone, string> = {
   teal: "bg-teal",
@@ -53,7 +54,7 @@ export function StatusBadge({
       )}
     >
       <span className={cn("size-[7px] shrink-0 rounded-full", toneDot[t])} aria-hidden />
-      {label ?? meta?.label}
+      <Tx>{label ?? meta?.label}</Tx>
     </span>
   );
 }
@@ -63,7 +64,7 @@ export function Chip({ icon, children, className }: { icon?: ReactNode; children
   return (
     <span className={cn("inline-flex h-9 items-center gap-2 bg-panel px-3 text-[13px] font-semibold text-ink", className)}>
       {icon}
-      {children}
+      <Tx>{children}</Tx>
     </span>
   );
 }
@@ -73,7 +74,7 @@ export function Signal({ tone, icon, children, className }: { tone: Tone; icon?:
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-semibold", toneText[tone], className)}>
       {icon}
-      {children}
+      <Tx>{children}</Tx>
     </span>
   );
 }

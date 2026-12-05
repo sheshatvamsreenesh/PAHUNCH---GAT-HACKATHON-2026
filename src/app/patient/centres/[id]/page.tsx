@@ -13,6 +13,7 @@ import { patientApi } from "@/lib/api";
 import { formatDate, formatMoney, relativePast } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { getAvailabilityMeta, verificationStatus } from "@/lib/status";
+import { Tx } from "@/components/shared/Tx";
 
 export default function CentreDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -131,7 +132,7 @@ export default function CentreDetailPage() {
                       <SectionHeading
                         title="What patients say"
                         kicker={`${c.rating.toFixed(1)} from ${c.ratingCount} ratings · ${c.verifiedReviews} from confirmed visits`}
-                        action={<ButtonLink href={`/patient/feedback?centre=${c.id}&tab=rate`} variant="secondary" size="sm">Rate this centre</ButtonLink>}
+                        action={<ButtonLink href={`/patient/feedback?centre=${c.id}&tab=rate`} variant="secondary" size="sm"><Tx>Rate this centre</Tx></ButtonLink>}
                       />
                       {d.reviews.length === 0 ? (
                         <p className="text-sm text-muted">No written reviews yet.</p>
@@ -164,7 +165,7 @@ export default function CentreDetailPage() {
                     <div className="flex items-start gap-4">
                       <TrustScoreTile score={c.trustScore} size="lg" />
                       <div className="pt-1 text-[13px] leading-relaxed text-ink-2">
-                        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Centre verification</div>
+                        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted"><Tx>Centre verification</Tx></div>
                         <StatusBadge meta={verificationStatus[c.verificationStatus]} />
                         <p className="mt-2">
                           {c.lastVisit ? <>Our team visited on {formatDate(c.lastVisit, "day-month-year")}.</> : "Our team has not visited yet."}

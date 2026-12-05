@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import type { Language, TestStatus } from "@/types";
 import { cn } from "@/lib/format";
+import { Tx } from "@/components/shared/Tx";
 
 const steps: { key: string; en: string; hi: string }[] = [
   { key: "prescribed", en: "Prescribed", hi: "लिखी गई" },
@@ -33,7 +34,7 @@ export function TestProgress({ status, lang = "en" }: { status: TestStatus; lang
             <div className={cn("h-[5px]", done ? (i === 4 ? "bg-teal" : "bg-ink") : "bg-stone")} />
             <div className={cn("mt-2 flex items-center gap-1 truncate text-[11px] sm:text-[12px]", current ? "font-bold text-ink" : done ? "text-ink-2" : "text-muted")}>
               {done && !current && <Check className="hidden size-3 shrink-0 sm:block" strokeWidth={3} aria-hidden />}
-              <span className="truncate">{lang === "hi" ? s.hi : s.en}</span>
+              <span className="truncate"><Tx>{s.en}</Tx></span>
             </div>
           </li>
         );

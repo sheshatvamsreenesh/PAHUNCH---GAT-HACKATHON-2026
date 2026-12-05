@@ -7,6 +7,7 @@ import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/shared/Form";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { LanguageSelector } from "@/components/shared/LanguageSelector";
+import { Tx } from "@/components/shared/Tx";
 
 const DEMO = [
   { role: "Patient", email: "patient@pahunch.demo", password: "Patient@123" },
@@ -69,7 +70,7 @@ function LoginForm() {
           </Link>
           <div className="flex items-center gap-2"><LanguageSelector /><ThemeToggle /></div>
         </div>
-        <h1 className="display mt-8 text-[44px] leading-[1.02] sm:text-[56px]">Sign in</h1>
+        <h1 className="display mt-8 text-[44px] leading-[1.02] sm:text-[56px]"><Tx>Sign in</Tx></h1>
         <p className="mt-4 max-w-[46ch] text-[16px] text-ink-2">Patients, hospital staff and the Pahunch verification team each see their own portal.</p>
         <form onSubmit={submit} className="mt-8 max-w-md space-y-4" noValidate>
           {error && (
@@ -80,7 +81,7 @@ function LoginForm() {
           <TextInput label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <TextInput label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           <Button type="submit" size="lg" loading={busy} disabled={!email || !password} block>
-            Sign in
+            <Tx>Sign in</Tx>
           </Button>
           <p className="text-[14px] text-ink-2">
             New here?{" "}

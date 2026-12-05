@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { QueryState } from "@/hooks/useQuery";
 import { cn } from "@/lib/format";
 import { Button } from "./Button";
+import { Tx } from "./Tx";
 
 export function EmptyState({
   title,
@@ -22,8 +23,8 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-start gap-3 border border-dashed border-line-strong px-6 py-10 sm:items-center sm:text-center", className)}>
       <span className="text-muted">{icon ?? <Inbox className="size-6" strokeWidth={1.5} />}</span>
-      <div className="heading text-[20px]">{title}</div>
-      {body && <p className="max-w-[46ch] text-sm leading-relaxed text-muted">{body}</p>}
+      <div className="heading text-[20px]"><Tx>{title}</Tx></div>
+      {body && <p className="max-w-[46ch] text-sm leading-relaxed text-muted"><Tx>{body}</Tx></p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );

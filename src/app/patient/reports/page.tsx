@@ -19,6 +19,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { reportStatus } from "@/lib/status";
 import type { Language } from "@/types";
+import { Tx } from "@/components/shared/Tx";
 
 function patientReportNote(r: ReportView, lang: Language) {
   const hi = lang === "hi";
@@ -92,7 +93,7 @@ export default function ReportsPage() {
         }
         actions={
           <Button variant="secondary" icon={<Upload className="size-4" />} onClick={() => setUploadOpen(true)}>
-            Add a report
+            <Tx>Add a report</Tx>
           </Button>
         }
       />
@@ -127,18 +128,18 @@ export default function ReportsPage() {
                       </div>
                       <dl className="mt-5 grid grid-cols-2 gap-3 text-[13px]">
                         <div>
-                          <dt className="text-muted">Test date</dt>
+                          <dt className="text-muted"><Tx>Test date</Tx></dt>
                           <dd className="font-semibold">{formatDate(r.testDate, "day-month-year")}</dd>
                         </div>
                         <div>
-                          <dt className="text-muted">Report uploaded</dt>
+                          <dt className="text-muted"><Tx>Report uploaded</Tx></dt>
                           <dd className="font-semibold">{formatDateTime(r.uploadedAt)}</dd>
                         </div>
                       </dl>
                       <p className="mt-4 text-[13px] text-ink-2">{patientReportNote(r, lang)}</p>
                       <div className="mt-auto flex gap-2 pt-5">
                         <Button size="sm" icon={<Eye className="size-4" />} onClick={() => setOpenId(r.id)}>
-                          View
+                          <Tx>View</Tx>
                         </Button>
                         <Button
                           size="sm"
@@ -146,7 +147,7 @@ export default function ReportsPage() {
                           icon={<Download className="size-4" />}
                           onClick={() => download(r)}
                         >
-                          Download
+                          <Tx>Download</Tx>
                         </Button>
                       </div>
                     </article>
@@ -187,7 +188,7 @@ export default function ReportsPage() {
             icon={<Download className="size-4" />}
             onClick={() => download(open)}
           >
-            Download
+            <Tx>Download</Tx>
           </Button>
         }
       >

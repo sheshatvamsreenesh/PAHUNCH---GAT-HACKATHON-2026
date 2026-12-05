@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/format";
+import { Tx } from "./Tx";
 
 /**
  * The cream hero band at the top of every main page.
@@ -35,9 +36,9 @@ export function PageHero({
               size === "xl" ? "text-[40px] sm:text-[52px] xl:text-[58px]" : "text-[34px] sm:text-[44px] xl:text-[50px]",
             )}
           >
-            {title}
+            <Tx>{title}</Tx>
           </h1>
-          {description && <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-ink-2 sm:text-base">{description}</p>}
+          {description && <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-ink-2 sm:text-base"><Tx>{description}</Tx></p>}
           {actions && <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">{actions}</div>}
         </div>
         {aside && <div className="min-w-0">{aside}</div>}
@@ -80,7 +81,7 @@ export function MetricTile({
   const body = (
     <>
       {index && <div className="text-[13px] font-semibold tabular-nums">{index}</div>}
-      <div className="heading mt-5 text-[21px] sm:text-[23px]">{title}</div>
+      <div className="heading mt-5 text-[21px] sm:text-[23px]"><Tx>{title}</Tx></div>
       {caption && <div className="mt-1.5 text-[12px] leading-snug opacity-80">{caption}</div>}
       <div className="mt-auto pt-6">
         {value !== undefined && <div className="num text-[64px] sm:text-[76px]">{value}</div>}
@@ -139,7 +140,7 @@ export function SectionHeading({
     <div className={cn("mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3", className)}>
       <div className="min-w-0">
         {kicker && <div className="mb-1 text-[13px] text-muted">{kicker}</div>}
-        <As className={cn("heading text-ink", As === "h2" ? "text-[26px] sm:text-[28px]" : "text-[20px]")}>{title}</As>
+        <As className={cn("heading text-ink", As === "h2" ? "text-[26px] sm:text-[28px]" : "text-[20px]")}><Tx>{title}</Tx></As>
       </div>
       {action && <div className="flex shrink-0 items-center gap-3">{action}</div>}
     </div>
@@ -199,8 +200,8 @@ export function PageHeader({
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           {kicker && <div className="mb-2 text-[15px] text-ink-2">{kicker}</div>}
-          <h1 className="display text-balance text-[36px] sm:text-[44px]">{title}</h1>
-          {description && <p className="mt-3 max-w-[64ch] text-[15px] leading-relaxed text-ink-2">{description}</p>}
+          <h1 className="display text-balance text-[36px] sm:text-[44px]"><Tx>{title}</Tx></h1>
+          {description && <p className="mt-3 max-w-[64ch] text-[15px] leading-relaxed text-ink-2"><Tx>{description}</Tx></p>}
         </div>
         {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
       </div>

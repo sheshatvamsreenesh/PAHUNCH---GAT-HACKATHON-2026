@@ -12,6 +12,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { hospitalApi } from "@/lib/api";
 import { cn, formatDate, formatDateTime, formatTime, plural, relativeDue } from "@/lib/format";
 import { reportStatus, testStatus } from "@/lib/status";
+import { Tx } from "@/components/shared/Tx";
 
 export default function HospitalDashboard() {
   const q = useQuery(() => hospitalApi.getHospitalDashboard(), []);
@@ -67,7 +68,7 @@ export default function HospitalDashboard() {
               main={
                 <div className="space-y-14">
                   <section>
-                    <SectionHeading title="Patients needing attention" kicker="Overdue, or due within 10 days and not booked" action={<Link href="/hospital/tests" className="text-sm text-ink-2 hover:text-ink">All tests</Link>} />
+                    <SectionHeading title="Patients needing attention" kicker="Overdue, or due within 10 days and not booked" action={<Link href="/hospital/tests" className="text-sm text-ink-2 hover:text-ink"><Tx>All tests</Tx></Link>} />
                     <DataTable
                       rows={d.attention}
                       rowKey={(t) => t.id}
@@ -95,7 +96,7 @@ export default function HospitalDashboard() {
                   </section>
 
                   <section>
-                    <SectionHeading as="h3" title="Recently discharged" action={<Link href="/hospital/patients" className="text-sm text-ink-2 hover:text-ink">All patients</Link>} />
+                    <SectionHeading as="h3" title="Recently discharged" action={<Link href="/hospital/patients" className="text-sm text-ink-2 hover:text-ink"><Tx>All patients</Tx></Link>} />
                     <ul className="divide-y divide-line border-y border-line">
                       {d.recentlyDischarged.map((r) => (
                         <li key={r.patient.id}>

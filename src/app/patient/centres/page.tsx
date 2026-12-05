@@ -11,6 +11,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { patientApi } from "@/lib/api";
 import { formatDate, plural } from "@/lib/format";
 import type { ExternalFacility } from "@/types";
+import { Tx } from "@/components/shared/Tx";
 
 interface NearbyResponse {
   center: { lat: number; lng: number };
@@ -140,13 +141,13 @@ export default function FindCentrePage() {
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filters">
             <ToggleChip active={today} onClick={() => setToday(!today)}>
-              Available today
+              <Tx>Available today</Tx>
             </ToggleChip>
             <ToggleChip active={near} onClick={() => setNear(!near)}>
-              Within 15 km
+              <Tx>Within 15 km</Tx>
             </ToggleChip>
             <ToggleChip active={free} onClick={() => setFree(!free)}>
-              Free (govt.)
+              <Tx>Free (govt.)</Tx>
             </ToggleChip>
           </div>
         </div>
@@ -171,7 +172,7 @@ export default function FindCentrePage() {
             </button>
             <form className="flex min-w-[min(100%,360px)] flex-1 gap-2" onSubmit={(event) => { event.preventDefault(); if (areaSearch.trim()) void discover({ area: areaSearch.trim() }); }}>
               <input value={areaSearch} onChange={(event) => setAreaSearch(event.target.value)} placeholder="Search an area or town" aria-label="Search an area or town" className="h-10 min-w-0 flex-1 border border-line-strong bg-paper px-3 text-sm text-ink placeholder:text-muted" />
-              <button type="submit" disabled={nearbyLoading || areaSearch.trim().length < 2} className="h-10 border border-ink px-4 text-sm font-semibold disabled:opacity-50">Search area</button>
+              <button type="submit" disabled={nearbyLoading || areaSearch.trim().length < 2} className="h-10 border border-ink px-4 text-sm font-semibold disabled:opacity-50"><Tx>Search area</Tx></button>
             </form>
           </div>
           <p className="mt-2 text-xs text-muted">Your location is requested only after you choose nearby search. Area and location search sends only the location needed for this lookup.</p>
@@ -210,7 +211,7 @@ export default function FindCentrePage() {
               )}
               {external && (
                 <section className="mt-8 border-t border-line pt-6" aria-labelledby="external-listings-title">
-                  <h2 id="external-listings-title" className="heading text-2xl">Nearby places from OpenStreetMap</h2>
+                  <h2 id="external-listings-title" className="heading text-2xl"><Tx>Nearby places from OpenStreetMap</Tx></h2>
                   <p className="mt-1 text-sm text-muted">Not yet verified by Pahunch. Details come from OpenStreetMap and may be incomplete. Pahunch booking and availability do not apply.</p>
                   {external.listings.length === 0 ? <p className="mt-4 bg-panel p-4 text-sm text-muted">No named healthcare facilities were found in this area.</p> : (
                     <div className="mt-4 space-y-3">
@@ -221,11 +222,11 @@ export default function FindCentrePage() {
                               <h3 className="heading text-xl">{place.name}</h3>
                               <p className="mt-1 text-sm text-ink-2">{place.category} · {place.distanceKm} km away</p>
                               {place.address && <p className="mt-1 text-sm text-muted">{place.address}</p>}
-                              <p className="mt-2 inline-block border border-amber-700 px-2 py-1 text-xs font-semibold text-amber-800">Not yet verified by Pahunch</p>
+                              <p className="mt-2 inline-block border border-amber-700 px-2 py-1 text-xs font-semibold text-amber-800"><Tx>Not yet verified by Pahunch</Tx></p>
                             </div>
-                            <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.lat},${place.lng}`)}`} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} className="text-sm font-semibold underline underline-offset-4">Directions</a>
+                            <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.lat},${place.lng}`)}`} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} className="text-sm font-semibold underline underline-offset-4"><Tx>Directions</Tx></a>
                           </div>
-                          <a href={place.osmUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-muted underline underline-offset-4" onClick={(event) => event.stopPropagation()}>OpenStreetMap listing</a>
+                          <a href={place.osmUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-muted underline underline-offset-4" onClick={(event) => event.stopPropagation()}><Tx>OpenStreetMap listing</Tx></a>
                         </article>
                       ))}
                     </div>
@@ -247,9 +248,9 @@ export default function FindCentrePage() {
               }}
             />
           )}
-          {external && <div className="flex gap-4 text-xs text-muted"><span><i className="mr-1 inline-block size-2.5 rounded-full bg-teal-700" />Pahunch records</span><span><i className="mr-1 inline-block size-2.5 rounded-full bg-amber-700" />Not yet verified</span></div>}
+          {external && <div className="flex gap-4 text-xs text-muted"><span><i className="mr-1 inline-block size-2.5 rounded-full bg-teal-700" /><Tx>Pahunch records</Tx></span><span><i className="mr-1 inline-block size-2.5 rounded-full bg-amber-700" /><Tx>Not yet verified</Tx></span></div>}
           <div className="bg-amber p-5 text-ink-static">
-            <h2 className="heading text-[22px] leading-[1.05]">What the trust score means</h2>
+            <h2 className="heading text-[22px] leading-[1.05]"><Tx>What the trust score means</Tx></h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] leading-snug">
               <li>Was the listing right when patients arrived?</li>
               <li>When did our team last visit?</li>

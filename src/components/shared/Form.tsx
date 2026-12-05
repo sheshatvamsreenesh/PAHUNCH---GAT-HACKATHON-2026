@@ -3,6 +3,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cn } from "@/lib/format";
+import { Tx } from "./Tx";
 
 const control =
   "w-full border border-line-strong bg-paper px-3.5 text-[15px] text-ink placeholder:text-muted/80 focus:border-ink focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-danger";
@@ -27,7 +28,7 @@ export function Field({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={htmlFor} className="text-[13px] font-semibold text-ink">
-        {label}
+        <Tx>{label}</Tx>
         {required && <span className="ml-0.5 text-danger" aria-hidden>*</span>}
       </label>
       {children}
@@ -161,8 +162,8 @@ export function Checkbox({
         </span>
       </span>
       <span className="text-sm text-ink">
-        {label}
-        {description && <span className="mt-0.5 block text-[12px] text-muted">{description}</span>}
+        <Tx>{label}</Tx>
+        {description && <span className="mt-0.5 block text-[12px] text-muted"><Tx>{description}</Tx></span>}
       </span>
     </label>
   );
@@ -209,7 +210,7 @@ export function ChoiceGroup<V extends string>({
               <input type="radio" name={name} value={o.value} checked={active} onChange={() => onChange(o.value)} className="sr-only" />
               {o.icon && <span className="mt-0.5 shrink-0">{o.icon}</span>}
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink">{o.label}</span>
+                <span className="block text-sm font-semibold text-ink"><Tx>{o.label}</Tx></span>
                 {o.description && <span className="mt-0.5 block text-[12px] leading-snug text-muted">{o.description}</span>}
               </span>
             </label>
@@ -237,8 +238,8 @@ export function FormSection({
     <section className="grid gap-6 border-t border-line py-8 first:border-t-0 first:pt-0 lg:grid-cols-[220px_minmax(0,1fr)]">
       <div>
         {step && <div className="mb-1 text-[13px] font-semibold tabular-nums text-muted">{step}</div>}
-        <h2 className="heading text-[20px]">{title}</h2>
-        {description && <p className="mt-2 text-[13px] leading-relaxed text-muted">{description}</p>}
+        <h2 className="heading text-[20px]"><Tx>{title}</Tx></h2>
+        {description && <p className="mt-2 text-[13px] leading-relaxed text-muted"><Tx>{description}</Tx></p>}
         {aside}
       </div>
       <div className="min-w-0">{children}</div>

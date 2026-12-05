@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Loader2 } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/format";
+import { Tx } from "./Tx";
 
 type Variant = "primary" | "secondary" | "subtle" | "ghost" | "danger" | "paper";
 type Size = "sm" | "md" | "lg";
@@ -40,7 +41,7 @@ function Inner({ icon, arrow, loading, children }: Pick<CommonProps, "icon" | "a
   return (
     <>
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : icon}
-      <span>{children}</span>
+      <span><Tx>{children}</Tx></span>
       {arrow && !loading && <ArrowUpRight className="size-4 shrink-0" strokeWidth={2.25} aria-hidden />}
     </>
   );

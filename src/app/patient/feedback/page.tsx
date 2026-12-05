@@ -41,7 +41,7 @@ export default function FeedbackPage() {
   const [tab, setTab] = useState<Tab>(["report", "rate", "track"].includes(initialTab) ? initialTab : "report");
   const q = useQuery(() => patientApi.getMyFeedback(), []);
   const toast = useToast();
-  const { lang } = useT();
+  const { lang, tr } = useT();
 
   // Complaint form
   const [centreId, setCentreId] = useState(sp.get("centre") ?? "");
@@ -60,7 +60,7 @@ export default function FeedbackPage() {
   return (
     <div className="pt-2 lg:pt-4">
       <PageHeader
-        title={lang === "hi" ? "राय दें या शिकायत करें" : "Tell us how it went"}
+        title={tr("Tell us how it went")}
         description="Your feedback keeps centre information honest for everyone in your area. Our team checks every complaint before anything changes."
       />
       <Tabs
@@ -68,9 +68,9 @@ export default function FeedbackPage() {
         onChange={setTab}
         className="mb-8"
         tabs={[
-          { value: "report", label: lang === "hi" ? "समस्या बताएँ" : "Report a problem" },
-          { value: "rate", label: lang === "hi" ? "रेटिंग दें" : "Rate a centre" },
-          { value: "track", label: lang === "hi" ? "मेरी शिकायतें" : "My complaints", count: q.data?.complaints.length },
+          { value: "report", label: tr("Report a problem") },
+          { value: "rate", label: tr("Rate a centre") },
+          { value: "track", label: tr("My complaints"), count: q.data?.complaints.length },
         ]}
       />
       <QueryView query={q} loading={<ListSkeleton rows={3} />}>

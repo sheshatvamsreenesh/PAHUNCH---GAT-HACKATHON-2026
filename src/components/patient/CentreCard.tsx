@@ -10,6 +10,7 @@ import type { CentreResult } from "@/lib/api";
 import { cn, formatDate, formatMoney, formatTime, relativePast } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { getAvailabilityMeta, verificationStatus } from "@/lib/status";
+import { Tx } from "@/components/shared/Tx";
 
 function closesAt(hours: string) {
   const end = hours.split("–")[1]?.trim();
@@ -146,14 +147,14 @@ export function CentreCard({
           <>
             {bookHref && (
               <ButtonLink href={bookHref} arrow size="md" className="sm:w-full">
-                Request booking
+                <Tx>Request booking</Tx>
               </ButtonLink>
             )}
             <a
               href={`tel:${c.phone.replace(/\s/g, "")}`}
               className="inline-flex h-11 items-center justify-center border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-on-ink sm:w-full"
             >
-              Call centre
+              <Tx>Call centre</Tx>
             </a>
           </>
         ) : !testCode ? (

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Language } from "@/types";
+import { STRINGS } from "@/i18n/strings";
 
 /**
  * Small application dictionary. Missing locale entries fall back to English;
@@ -95,7 +96,19 @@ const LanguageContext = createContext<{
   lang: Language;
   setLang: (l: Language) => void;
   t: (key: DictKey, vars?: Record<string, string | number>) => string;
-}>({ lang: "en", setLang: () => {}, t: (k) => k });
+  /** Translate by English source text; falls back to English when no translation exists. */
+  tr: (text: string, vars?: Record<string, string | number>) => string;
+}>({ lang: "en", setLang: () => {}, t: (k) => k, tr: (s) => s });
+
+function fill(s: string, vars?: Record<string, string | number>) {
+  if (vars) Object.entries(vars).forEach(([k, v]) => (s = s.replaceAll(`{${k}}`, String(v))));
+  return s;
+}
+
+/** Non-hook lookup (for helpers outside components). */
+export function translate(lang: Language, text: string, vars?: Record<string, string | number>) {
+  return fill((lang === "en" ? undefined : STRINGS[lang][text]) ?? text, vars);
+}
 
 const STORAGE_KEY = "pahunch-lang";
 const missingKeys = new Set<string>();
@@ -115,7 +128,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = (key: DictKey, vars?: Record<string, string | number>) => {
     const entry = dict[key];
-    const translated = (entry as { en: string } & Partial<Record<Language, string>> | undefined)?.[lang];
+    const en = (entry as { en: string } | undefined)?.en;
+    const translated = (entry as { en: string } & Partial<Record<Language, string>> | undefined)?.[lang] ?? (lang !== "en" && en ? STRINGS[lang][en] : undefined);
     if (!translated && process.env.NODE_ENV === "development") {
       const missing = `${lang}:${key}`;
       if (!missingKeys.has(missing)) {
@@ -123,17 +137,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         console.warn(`[i18n] Missing ${missing}; using English fallback.`);
       }
     }
-    let s: string = translated ?? entry?.en ?? key;
-    if (vars) Object.entries(vars).forEach(([k, v]) => (s = s.replaceAll(`{${k}}`, String(v))));
-    return s;
+    return fill(translated ?? entry?.en ?? key, vars);
   };
+
+  const tr = (text: string, vars?: Record<string, string | number>) => translate(lang, text, vars);
 
   const setLang = (l: Language) => {
     setLangState(l);
     window.localStorage.setItem(STORAGE_KEY, l);
   };
 
-  return <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>;
+  return <LanguageContext.Provider value={{ lang, setLang, t, tr }}>{children}</LanguageContext.Provider>;
 }
 
 export function useT() {

@@ -14,6 +14,7 @@ import { patientApi } from "@/lib/api";
 import type { AgendaItem } from "@/lib/api";
 import { cn, daysFromToday, formatDate, formatTime } from "@/lib/format";
 import { useT } from "@/lib/i18n";
+import { Tx } from "@/components/shared/Tx";
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -27,7 +28,7 @@ function agendaGroupLabel(date: string) {
 
 export default function PatientDashboard() {
   const q = useQuery(() => patientApi.getPatientDashboard(), []);
-  const { t, lang } = useT();
+  const { t, lang, tr } = useT();
 
   return (
     <QueryView query={q}>
@@ -69,7 +70,7 @@ export default function PatientDashboard() {
             <PageHero
               kicker={
                 <span className="text-ink">
-                  <span lang="hi">नमस्ते</span>, {lang === "hi" ? d.patient.nameHi ?? d.patient.name.split(" ")[0] : d.patient.name.split(" ")[0]}!
+                  {tr("Namaste")}, {d.patient.name.split(" ")[0]}!
                 </span>
               }
               title={headline}
@@ -80,7 +81,7 @@ export default function PatientDashboard() {
                   </ButtonLink>
                 ) : (
                   <ButtonLink href="/patient/tests" variant="secondary" arrow>
-                    {lang === "hi" ? "सभी जाँचें देखें" : "See all tests"}
+                    {tr("See all tests")}
                   </ButtonLink>
                 )
               }
@@ -96,7 +97,7 @@ export default function PatientDashboard() {
                           index={idx}
                           tone="teal"
                           href={a.href}
-                          title={lang === "hi" ? "डॉक्टर से बात" : "Doctor review"}
+                          title={tr("Doctor review")}
                           caption={`${formatDate(a.date)} · ${a.detail} with ${d.doctor.name.replace("Dr. A.", "Dr.")}`}
                           illustration={<StethoscopeArt className="h-[100px] w-auto" />}
                         />
@@ -110,7 +111,7 @@ export default function PatientDashboard() {
                         title={test ? testName(test, lang) : a.title}
                         caption={
                           a.kind === "todo"
-                            ? `${lang === "hi" ? "बुक नहीं" : "Not booked"} · due ${formatDate(a.date)}`
+                            ? `${tr("Not booked")} · due ${formatDate(a.date)}`
                             : `${formatDate(a.date, "weekday").slice(0, 3)} ${formatTime(a.time)} · ${a.detail}${a.status === "requested" ? " (requested)" : ""}`
                         }
                         illustration={<TestArt code={test?.testCode} category={test?.test.category} className="h-[100px] w-auto" />}
@@ -183,7 +184,7 @@ export default function PatientDashboard() {
                     title={<span id="coming-heading">{t("section.comingUp")}</span>}
                     action={
                       <Link href="/patient/reminders" className="text-sm text-ink-2 hover:text-ink">
-                        See all
+                        <Tx>See all</Tx>
                       </Link>
                     }
                   />

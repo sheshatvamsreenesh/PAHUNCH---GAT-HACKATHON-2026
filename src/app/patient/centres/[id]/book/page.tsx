@@ -19,6 +19,7 @@ import type { Booking } from "@/types";
 import { cn, formatDate, formatMoney, formatTime, relativePast } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { getAvailabilityMeta } from "@/lib/status";
+import { Tx } from "@/components/shared/Tx";
 
 export default function BookingPage() {
   const { id } = useParams<{ id: string }>();
@@ -69,7 +70,7 @@ export default function BookingPage() {
                   <div className="mt-8 grid gap-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
                     <QrPlaceholder value={done.ref} />
                     <div>
-                      <div className="text-[13px] text-muted">Booking reference</div>
+                      <div className="text-[13px] text-muted"><Tx>Booking reference</Tx></div>
                       <div className="num mt-1 text-[40px] tracking-[-0.02em]">{done.ref}</div>
                       <KeyValue
                         className="mt-4"
@@ -129,7 +130,7 @@ export default function BookingPage() {
                     ? `${c.name} does not have an offering record for ${t.test.name} (${tr(notListedMeta.labelKey)}).`
                     : `${c.name} does not offer any test that is waiting to be booked in your plan.`
                 }
-                action={<ButtonLink href="/patient/centres">Find another centre</ButtonLink>}
+                action={<ButtonLink href="/patient/centres"><Tx>Find another centre</Tx></ButtonLink>}
               />
             );
           }
@@ -217,7 +218,7 @@ export default function BookingPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm text-muted">Choose a day first.</p>
+                      <p className="mt-3 text-sm text-muted"><Tx>Choose a day first.</Tx></p>
                     )}
                     <DemoNote className="mt-4">Slots are sample data. The centre&apos;s real calendar will come from the backend.</DemoNote>
                   </section>
@@ -294,7 +295,7 @@ export default function BookingPage() {
                   <div className="flex items-center gap-4 bg-amber p-4 text-ink-static">
                     <TestArt code={t.testCode} category={t.test.category} className="h-16 w-auto shrink-0" />
                     <div className="text-[13px] leading-snug">
-                      <div className="font-semibold">Before you go</div>
+                      <div className="font-semibold"><Tx>Before you go</Tx></div>
                       {t.test.preparation ?? "No special preparation. Carry your discharge slip."}
                     </div>
                   </div>

@@ -3,6 +3,7 @@
 import { ChevronDown, Search, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/format";
+import { Tx } from "./Tx";
 
 export function SearchInput({
   value,
@@ -64,7 +65,7 @@ export function FilterSelect<V extends string>({
 }) {
   return (
     <label className={cn("inline-flex items-center gap-2.5 text-[13px] text-muted", className)}>
-      <span className={cn(hideLabel && "sr-only")}>{label}</span>
+      <span className={cn(hideLabel && "sr-only")}><Tx>{label}</Tx></span>
       <span className="relative inline-flex">
         <select
           value={value}
@@ -105,7 +106,7 @@ export function ToggleChip({
         active ? "border-ink bg-ink text-on-ink" : "border-ink bg-transparent text-ink hover:bg-paper",
       )}
     >
-      {children}
+      <Tx>{children}</Tx>
       {count !== undefined && <span className={cn("tabular-nums", active ? "text-on-ink/70" : "text-muted")}>{count}</span>}
     </button>
   );
@@ -137,7 +138,7 @@ export function Tabs<V extends string>({
             value === t.value ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink",
           )}
         >
-          {t.label}
+          <Tx>{t.label}</Tx>
           {t.count !== undefined && (
             <span className={cn("tabular-nums text-[12px]", value === t.value ? "text-ink" : "text-muted")}>{t.count}</span>
           )}

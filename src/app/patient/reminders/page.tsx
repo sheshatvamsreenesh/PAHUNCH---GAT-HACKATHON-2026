@@ -14,6 +14,7 @@ import { patientApi } from "@/lib/api";
 import { cn, formatDate, formatDateTime, formatTime, relativeDue } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { testStatus } from "@/lib/status";
+import { Tx } from "@/components/shared/Tx";
 
 const timingIcon = { morning: Sunrise, afternoon: Sun, night: Moon };
 const timingLabel = { morning: "Morning", afternoon: "Afternoon", night: "Night" };
@@ -25,7 +26,7 @@ export default function RemindersPage() {
   const ack = useMutation(patientApi.acknowledgeReminder);
   const [cgOpen, setCgOpen] = useState(false);
   const toast = useToast();
-  const { lang } = useT();
+  const { lang, tr } = useT();
 
   return (
     <div className="pt-2 lg:pt-4">
@@ -34,7 +35,7 @@ export default function RemindersPage() {
           <>
             <PageHeader
               kicker={`After-care plan from ${d.doctor?.name ?? "your doctor"} · ${d.hospital.name}`}
-              title={lang === "hi" ? "याद दिलाना और देखभाल" : "Reminders and after-care"}
+              title={tr("Reminders and after-care")}
               description="What is coming up, which medicines to take, and when to get help. Your caregiver sees the same reminders."
             />
 
@@ -45,7 +46,7 @@ export default function RemindersPage() {
               <span className="flex items-center gap-3">
                 <Ambulance className="size-6" aria-hidden />
                 <span>
-                  <span className="heading block text-[22px]">Emergency? Call 108</span>
+                  <span className="heading block text-[22px]"><Tx>Emergency? Call 108</Tx></span>
                   <span className="text-[13px] text-white/85">Free government ambulance. Calls go straight from your phone.</span>
                 </span>
               </span>
@@ -63,7 +64,7 @@ export default function RemindersPage() {
                       {d.upcomingTests.map((t) => (
                         <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                           <div>
-                            <div className="font-semibold">{lang === "hi" ? t.test.nameHi : t.test.name}</div>
+                            <div className="font-semibold">{t.test.name}</div>
                             <div className="text-[13px] text-ink-2">
                               {t.booking
                                 ? `${formatDate(t.booking.date, "medium")}, ${formatTime(t.booking.time)} · ${t.centre?.name}`
@@ -130,7 +131,7 @@ export default function RemindersPage() {
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span className="font-semibold">{r.title}</span>
-                                {r.recipient === "caregiver" && <span className="bg-amber-soft px-1.5 py-0.5 text-[11px] font-semibold text-amber-deep">To caregiver</span>}
+                                {r.recipient === "caregiver" && <span className="bg-amber-soft px-1.5 py-0.5 text-[11px] font-semibold text-amber-deep"><Tx>To caregiver</Tx></span>}
                               </div>
                               <p className="mt-0.5 text-[13px] text-ink-2">{r.body}</p>
                               <div className="mt-1 text-[12px] text-muted">
@@ -138,10 +139,10 @@ export default function RemindersPage() {
                               </div>
                             </div>
                             {r.acknowledged ? (
-                              <span className="shrink-0 text-[12px] text-muted">Seen</span>
+                              <span className="shrink-0 text-[12px] text-muted"><Tx>Seen</Tx></span>
                             ) : (
                               <Button size="sm" variant="secondary" loading={ack.pending} onClick={() => ack.run(r.id)}>
-                                Mark as seen
+                                <Tx>Mark as seen</Tx>
                               </Button>
                             )}
                           </li>
@@ -164,7 +165,7 @@ export default function RemindersPage() {
                   </Panel>
 
                   <section>
-                    <h2 className="heading mb-3 text-[20px]">Important numbers</h2>
+                    <h2 className="heading mb-3 text-[20px]"><Tx>Important numbers</Tx></h2>
                     <ul className="divide-y divide-line border-y border-line">
                       {d.emergencyContacts.map((c) => {
                         const Icon = contactIcon[c.kind];
@@ -185,7 +186,7 @@ export default function RemindersPage() {
                   </section>
 
                   <Panel>
-                    <h2 className="heading text-[20px]">Caregiver</h2>
+                    <h2 className="heading text-[20px]"><Tx>Caregiver</Tx></h2>
                     {d.patient.caregiver ? (
                       <div className="mt-3 text-sm">
                         <div className="font-semibold">

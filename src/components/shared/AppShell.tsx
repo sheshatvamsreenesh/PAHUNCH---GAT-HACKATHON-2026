@@ -43,7 +43,7 @@ function useIsActive() {
 
 function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const isActive = useIsActive();
-  const { t } = useT();
+  const { t, tr } = useT();
   return (
     <ul className="space-y-1">
       {items.map((item) => {
@@ -65,7 +65,7 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => v
                 strokeWidth={active ? 2.25 : 1.75}
                 aria-hidden
               />
-              <span className="truncate">{item.labelKey ? t(item.labelKey) : item.label}</span>
+              <span className="truncate">{item.labelKey ? t(item.labelKey) : tr(item.label)}</span>
             </Link>
           </li>
         );
@@ -85,6 +85,7 @@ function Brand({ href, subtitle }: { href: string; subtitle?: string }) {
 
 function SwitchPortal({ onNavigate }: { onNavigate?: () => void }) {
   const [busy, setBusy] = useState(false);
+  const { tr } = useT();
   return (
     <button
       type="button"
@@ -100,7 +101,7 @@ function SwitchPortal({ onNavigate }: { onNavigate?: () => void }) {
       className="mb-4 inline-flex items-center gap-2 px-1 text-[12px] font-medium text-muted hover:text-ink disabled:opacity-60"
     >
       <LogOut className="size-3.5" aria-hidden />
-      {busy ? "Signing out…" : "Sign out"}
+      {busy ? tr("Signing out…") : tr("Sign out")}
     </button>
   );
 }
@@ -132,7 +133,7 @@ function TopSearch({ placeholder, href, className }: { placeholder: string; href
 function ShellInner({ config, children }: { config: ShellConfig; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const { t } = useT();
+  const { t, tr } = useT();
   const isActive = useIsActive();
 
   useEffect(() => {
@@ -146,7 +147,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[200px_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-on-ink">
-        Skip to content
+        {tr("Skip to content")}
       </a>
 
       {/* Desktop sidebar */}
@@ -228,7 +229,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
                 className={cn("flex flex-col items-center gap-1 py-2.5 text-[11px]", active ? "font-bold text-ink" : "text-ink-2")}
               >
                 <Icon className={cn("size-[22px] text-teal", active && item.fillActive && "fill-teal")} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
-                <span className="truncate">{item.labelKey ? t(item.labelKey) : item.label}</span>
+                <span className="truncate">{item.labelKey ? t(item.labelKey) : tr(item.label)}</span>
               </Link>
             );
           })}

@@ -33,8 +33,8 @@
   --color-danger-soft: #f7e1dc;
   --color-stone: #e6dfcd;
 
-  --font-sans: "Inter Variable", "Noto Sans Devanagari Variable", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gurmukhi", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter Tight Variable", "Noto Sans Devanagari Variable", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gurmukhi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Noto Sans Devanagari Variable", "Noto Sans Kannada Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable", "Noto Sans Malayalam Variable", "Noto Sans Gurmukhi Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", "Noto Sans Devanagari Variable", "Noto Sans Kannada Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable", "Noto Sans Malayalam Variable", "Noto Sans Gurmukhi Variable", ui-sans-serif, system-ui, sans-serif;
 
   --radius-xs: 2px;
 

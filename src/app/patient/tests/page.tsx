@@ -18,6 +18,7 @@ import type { MyTest } from "@/lib/api";
 import { cn, formatDate, formatTime, relativeDue } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { reportStatus, testStatus } from "@/lib/status";
+import { Tx } from "@/components/shared/Tx";
 
 type Filter = "all" | "todo" | "booked" | "done";
 
@@ -57,7 +58,7 @@ function TestCard({ t, doctor }: { t: MyTest; doctor: string }) {
             <div className="flex gap-2">
               <CalendarDays className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
               <div>
-                <dt className="text-muted">Due by</dt>
+                <dt className="text-muted"><Tx>Due by</Tx></dt>
                 <dd className="font-semibold">
                   {formatDate(t.dueDate, "medium")} <span className="font-normal text-muted">({relativeDue(t.dueDate)})</span>
                 </dd>
@@ -66,14 +67,14 @@ function TestCard({ t, doctor }: { t: MyTest; doctor: string }) {
             <div className="flex gap-2">
               <MapPin className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
               <div>
-                <dt className="text-muted">Centre</dt>
+                <dt className="text-muted"><Tx>Centre</Tx></dt>
                 <dd className="font-semibold">{t.centre ? t.centre.name : "Not chosen yet"}</dd>
               </div>
             </div>
             <div className="flex gap-2">
               <Hash className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
               <div>
-                <dt className="text-muted">Booking</dt>
+                <dt className="text-muted"><Tx>Booking</Tx></dt>
                 <dd className="font-semibold">
                   {t.booking ? (
                     <>
@@ -91,7 +92,7 @@ function TestCard({ t, doctor }: { t: MyTest; doctor: string }) {
             <div className="flex gap-2">
               <FileText className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
               <div>
-                <dt className="text-muted">Report</dt>
+                <dt className="text-muted"><Tx>Report</Tx></dt>
                 <dd className="font-semibold">
                   {t.report ? reportStatus[t.report.status].label : isDone(t) ? "Waiting" : "After the test"}
                 </dd>
@@ -122,7 +123,7 @@ function TestCard({ t, doctor }: { t: MyTest; doctor: string }) {
             )}
             {t.report && t.report.status !== "pending" && (
               <ButtonLink href={`/patient/reports?open=${t.report.id}`} variant="secondary">
-                View report
+                <Tx>View report</Tx>
               </ButtonLink>
             )}
             {t.centre && !isDone(t) && (

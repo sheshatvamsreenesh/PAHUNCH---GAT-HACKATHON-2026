@@ -13,6 +13,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { adminApi } from "@/lib/api";
 import { cn, formatDate, formatDateTime, plural } from "@/lib/format";
 import { complaintCategory, complaintStatus, visitReason } from "@/lib/status";
+import { Tx } from "@/components/shared/Tx";
 
 export default function AdminDashboard() {
   const q = useQuery(() => adminApi.getAdminDashboard(), []);
@@ -68,7 +69,7 @@ export default function AdminDashboard() {
               main={
                 <div className="space-y-14">
                   <section>
-                    <SectionHeading title="Centres by trust score" action={<Link href="/admin/centres" className="text-sm text-ink-2 hover:text-ink">All centres</Link>} />
+                    <SectionHeading title="Centres by trust score" action={<Link href="/admin/centres" className="text-sm text-ink-2 hover:text-ink"><Tx>All centres</Tx></Link>} />
                     <DataTable
                       rows={d.centresByScore}
                       rowKey={(c) => c.id}
@@ -108,7 +109,7 @@ export default function AdminDashboard() {
 
                   <div className="grid gap-10 lg:grid-cols-2">
                     <section>
-                      <SectionHeading as="h3" title="Latest open complaints" action={<Link href="/admin/complaints" className="text-sm text-ink-2 hover:text-ink">See all</Link>} />
+                      <SectionHeading as="h3" title="Latest open complaints" action={<Link href="/admin/complaints" className="text-sm text-ink-2 hover:text-ink"><Tx>See all</Tx></Link>} />
                       <ul className="divide-y divide-line border-y border-line">
                         {d.openComplaints.map((c) => (
                           <li key={c.id}>
@@ -129,7 +130,7 @@ export default function AdminDashboard() {
                       </ul>
                     </section>
                     <section>
-                      <SectionHeading as="h3" title="Upcoming visits" action={<Link href="/admin/visits" className="text-sm text-ink-2 hover:text-ink">Schedule</Link>} />
+                      <SectionHeading as="h3" title="Upcoming visits" action={<Link href="/admin/visits" className="text-sm text-ink-2 hover:text-ink"><Tx>Schedule</Tx></Link>} />
                       <ul className="divide-y divide-line border-y border-line">
                         {d.upcomingVisits.map((v) => (
                           <li key={v.id} className="flex items-start justify-between gap-3 py-3.5">

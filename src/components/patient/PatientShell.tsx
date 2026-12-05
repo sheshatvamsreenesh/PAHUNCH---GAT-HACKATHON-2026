@@ -23,7 +23,7 @@ const nav: ShellConfig["nav"] = [
 const mobileTabs = nav.filter((n) => ["/patient", "/patient/tests", "/patient/centres", "/patient/reports", "/patient/reminders"].includes(n.href));
 
 function Chips() {
-  const { t } = useT();
+  const { t, tr } = useT();
   const q = useQuery(() => patientApi.getPatientDashboard(), []);
   if (!q.data) return null;
   const { doneCount, totalCount, nextDueInDays } = q.data;
@@ -40,7 +40,7 @@ function Chips() {
 }
 
 function CaregiverPromo() {
-  const { t, lang } = useT();
+  const { t, lang, tr } = useT();
   const [open, setOpen] = useState(false);
   const q = useQuery(() => patientApi.getMe(), []);
   const cg = q.data?.caregiver;
@@ -58,7 +58,7 @@ function CaregiverPromo() {
                 ? "रिमाइंडर बंद हैं। चालू करें?"
                 : "Reminders are off for them. Turn them on?"
           }
-          action={<PromoAction onClick={() => setOpen(true)}>{lang === "hi" ? "बदलें" : "Manage"}</PromoAction>}
+          action={<PromoAction onClick={() => setOpen(true)}>{tr("Manage")}</PromoAction>}
         />
       ) : (
         <PromoCard title={t("caregiver.title")} body={t("caregiver.body")} action={<PromoAction onClick={() => setOpen(true)}>{t("caregiver.cta")}</PromoAction>} />
