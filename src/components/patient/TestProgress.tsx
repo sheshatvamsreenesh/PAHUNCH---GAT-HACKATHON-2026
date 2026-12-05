@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import type { TestStatus } from "@/types";
+import type { Language, TestStatus } from "@/types";
 import { cn } from "@/lib/format";
 
 const steps: { key: string; en: string; hi: string }[] = [
@@ -21,7 +21,7 @@ const position: Record<TestStatus, number> = {
 };
 
 /** Five-step progress strip for one prescribed test. */
-export function TestProgress({ status, lang = "en" }: { status: TestStatus; lang?: "en" | "hi" }) {
+export function TestProgress({ status, lang = "en" }: { status: TestStatus; lang?: Language }) {
   const at = position[status];
   return (
     <ol className="grid grid-cols-5 gap-1" aria-label="Progress">

@@ -5,6 +5,7 @@ import "@fontsource-variable/noto-sans-devanagari";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { ToastProvider } from "@/components/shared/Toast";
+import { LanguageProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         <ThemeProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <LanguageProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

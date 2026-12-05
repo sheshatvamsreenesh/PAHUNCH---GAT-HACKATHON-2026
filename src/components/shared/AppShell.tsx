@@ -6,7 +6,8 @@ import { LogOut, Menu, Search, X } from "lucide-react";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/format";
-import { LanguageProvider, useT, type DictKey } from "@/lib/i18n";
+import { useT, type DictKey } from "@/lib/i18n";
+import { LanguageSelector } from "./LanguageSelector";
 import { Avatar } from "./Badge";
 import { PageSkeleton } from "./States";
 import { ThemeToggle } from "./ThemeToggle";
@@ -104,22 +105,6 @@ function SwitchPortal({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function LanguageToggle() {
-  const { lang, setLang } = useT();
-  return (
-    <button
-      type="button"
-      onClick={() => setLang(lang === "en" ? "hi" : "en")}
-      className="inline-flex h-9 items-center bg-panel px-3 text-[13px] font-semibold text-ink hover:bg-stone"
-      aria-label={lang === "en" ? "Switch to Hindi" : "Switch to English"}
-    >
-      <span className={cn(lang === "hi" ? "text-ink" : "text-muted")}>हि</span>
-      <span className="mx-1 text-muted">/</span>
-      <span className={cn(lang === "en" ? "text-ink" : "text-muted")}>EN</span>
-    </button>
-  );
-}
-
 function TopSearch({ placeholder, href, className }: { placeholder: string; href: string; className?: string }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -213,7 +198,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden items-center gap-2 xl:flex">{config.chips}</div>
               <ThemeToggle />
-              <LanguageToggle />
+              <LanguageSelector />
               <Link href={config.homeHref} title={`${config.user.name} · ${config.user.title}`} aria-label={`Signed in as ${config.user.name}`}>
                 <Avatar initials={config.user.initials} />
               </Link>
@@ -255,9 +240,7 @@ function ShellInner({ config, children }: { config: ShellConfig; children: React
 
 export function AppShell({ config, children }: { config: ShellConfig; children: ReactNode }) {
   return (
-    <LanguageProvider>
-      <ShellInner config={config}>{children}</ShellInner>
-    </LanguageProvider>
+    <ShellInner config={config}>{children}</ShellInner>
   );
 }
 

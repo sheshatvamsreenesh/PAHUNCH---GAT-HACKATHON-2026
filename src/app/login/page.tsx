@@ -6,6 +6,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/shared/Form";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { LanguageSelector } from "@/components/shared/LanguageSelector";
 
 const DEMO = [
   { role: "Patient", email: "patient@pahunch.demo", password: "Patient@123" },
@@ -66,7 +67,7 @@ function LoginForm() {
           <Link href="/" className="heading text-[26px]">
             Pahunch
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-2"><LanguageSelector /><ThemeToggle /></div>
         </div>
         <h1 className="display mt-8 text-[44px] leading-[1.02] sm:text-[56px]">Sign in</h1>
         <p className="mt-4 max-w-[46ch] text-[16px] text-ink-2">Patients, hospital staff and the Pahunch verification team each see their own portal.</p>

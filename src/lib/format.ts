@@ -34,7 +34,7 @@ export function addDays(date: string, days: number): string {
 
 type DateStyle = "short" | "medium" | "long" | "weekday" | "day-month-year";
 
-export function formatDate(value: string | undefined, style: DateStyle = "short"): string {
+export function formatDate(value: string | undefined, style: DateStyle = "short", locale = "en-IN"): string {
   if (!value) return "—";
   const d = asDate(value);
   const opts: Record<DateStyle, Intl.DateTimeFormatOptions> = {
@@ -44,10 +44,10 @@ export function formatDate(value: string | undefined, style: DateStyle = "short"
     weekday: { weekday: "long" },
     "day-month-year": { day: "numeric", month: "short", year: "numeric" },
   };
-  return new Intl.DateTimeFormat("en-IN", { timeZone: TZ, ...opts[style] }).format(d);
+  return new Intl.DateTimeFormat(locale, { timeZone: TZ, ...opts[style] }).format(d);
 }
 
-export function formatTime(value: string | undefined): string {
+export function formatTime(value: string | undefined, locale = "en-IN"): string {
   if (!value) return "—";
   if (/^\d{2}:\d{2}$/.test(value)) {
     const [h, m] = value.split(":").map(Number);
@@ -55,14 +55,14 @@ export function formatTime(value: string | undefined): string {
     const hour = h % 12 === 0 ? 12 : h % 12;
     return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
   }
-  return new Intl.DateTimeFormat("en-IN", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true })
+  return new Intl.DateTimeFormat(locale, { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true })
     .format(asDate(value))
     .toUpperCase();
 }
 
-export function formatDateTime(value: string | undefined): string {
+export function formatDateTime(value: string | undefined, locale = "en-IN"): string {
   if (!value) return "—";
-  return `${formatDate(value, "short")}, ${formatTime(value)}`;
+  return `${formatDate(value, "short", locale)}, ${formatTime(value, locale)}`;
 }
 
 /** "Today", "Tomorrow", "in 10 days", "3 days overdue", "2 days ago". */
@@ -83,9 +83,13 @@ export function relativePast(value: string): string {
   return formatDate(value, "day-month-year");
 }
 
-export function formatMoney(amount: number): string {
+export function formatNumber(amount: number, locale = "en-IN"): string {
+  return new Intl.NumberFormat(locale).format(amount);
+}
+
+export function formatMoney(amount: number, locale = "en-IN"): string {
   if (amount === 0) return "Free";
-  return `₹${amount.toLocaleString("en-IN")}`;
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 }
 
 export function initials(name: string): string {

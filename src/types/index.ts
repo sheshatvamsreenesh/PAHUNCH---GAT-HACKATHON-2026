@@ -11,7 +11,7 @@ export type ISODate = string;
 export type ISODateTime = string;
 
 export type Role = "hospital" | "admin" | "patient";
-export type Language = "en" | "hi";
+export type Language = "en" | "hi" | "kn" | "te" | "ta" | "ml" | "mr" | "pa";
 
 /* ------------------------------------------------------------------ */
 /* People and organisations                                           */

@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/shared/Button";
 import { ChoiceGroup, TextInput } from "@/components/shared/Form";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { LanguageSelector } from "@/components/shared/LanguageSelector";
 
 type Role = "patient" | "hospital";
 
@@ -43,7 +44,7 @@ export default function RegisterPage() {
         <Link href="/" className="heading text-[26px]">
           Pahunch
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2"><LanguageSelector /><ThemeToggle /></div>
       </div>
       <h1 className="display mt-8 text-[44px] leading-[1.02] sm:text-[52px]">Create an account</h1>
       {pending ? (

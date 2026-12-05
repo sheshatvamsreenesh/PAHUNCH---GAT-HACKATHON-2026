@@ -18,8 +18,9 @@ import { downloadReportFile, patientApi, uploadReport, type ReportView } from "@
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { reportStatus } from "@/lib/status";
+import type { Language } from "@/types";
 
-function patientReportNote(r: ReportView, lang: "en" | "hi") {
+function patientReportNote(r: ReportView, lang: Language) {
   const hi = lang === "hi";
   switch (r.status) {
     case "verified":

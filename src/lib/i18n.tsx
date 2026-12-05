@@ -4,10 +4,37 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Language } from "@/types";
 
 /**
- * Lightweight Hindi/English switch for the prototype.
- * Covers navigation and the main patient-facing copy. Swap for
- * next-intl or similar when copy is finalised and reviewed by native speakers.
+ * Small application dictionary. Missing locale entries fall back to English;
+ * development logs identify untranslated keys without including user data.
  */
+const LOCALES = {
+  en: "en-IN",
+  hi: "hi-IN",
+  kn: "kn-IN",
+  te: "te-IN",
+  ta: "ta-IN",
+  ml: "ml-IN",
+  mr: "mr-IN",
+  pa: "pa-IN",
+} as const;
+
+export const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
+  { value: "en", label: "English" },
+  { value: "hi", label: "हिन्दी" },
+  { value: "kn", label: "ಕನ್ನಡ" },
+  { value: "te", label: "తెలుగు" },
+  { value: "ta", label: "தமிழ்" },
+  { value: "ml", label: "മലയാളം" },
+  { value: "mr", label: "मराठी" },
+  { value: "pa", label: "ਪੰਜਾਬੀ" },
+];
+
+const isLanguage = (value: string | null): value is Language => Boolean(value && value in LOCALES);
+
+export function localeForLanguage(language: Language): string {
+  return LOCALES[language];
+}
+
 const dict = {
   "nav.dashboard": { en: "Dashboard", hi: "होम" },
   "nav.tests": { en: "My tests", hi: "मेरी जाँचें" },
@@ -60,7 +87,7 @@ const dict = {
     en: "This centre has not listed this test.",
     hi: "इस सेंटर ने यह जाँच सूचीबद्ध नहीं की है।",
   },
-} satisfies Record<string, Record<Language, string>>;
+} satisfies Record<string, { en: string } & Partial<Record<Language, string>>>;
 
 export type DictKey = keyof typeof dict;
 
@@ -71,6 +98,7 @@ const LanguageContext = createContext<{
 }>({ lang: "en", setLang: () => {}, t: (k) => k });
 
 const STORAGE_KEY = "pahunch-lang";
+const missingKeys = new Set<string>();
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>("en");
@@ -78,22 +106,31 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (saved === "hi" || saved === "en") setLangState(saved);
+    if (isLanguage(saved)) setLangState(saved);
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  const t = (key: DictKey, vars?: Record<string, string | number>) => {
+    const entry = dict[key];
+    const translated = (entry as { en: string } & Partial<Record<Language, string>> | undefined)?.[lang];
+    if (!translated && process.env.NODE_ENV === "development") {
+      const missing = `${lang}:${key}`;
+      if (!missingKeys.has(missing)) {
+        missingKeys.add(missing);
+        console.warn(`[i18n] Missing ${missing}; using English fallback.`);
+      }
+    }
+    let s: string = translated ?? entry?.en ?? key;
+    if (vars) Object.entries(vars).forEach(([k, v]) => (s = s.replaceAll(`{${k}}`, String(v))));
+    return s;
+  };
+
   const setLang = (l: Language) => {
     setLangState(l);
     window.localStorage.setItem(STORAGE_KEY, l);
-  };
-
-  const t = (key: DictKey, vars?: Record<string, string | number>) => {
-    let s: string = dict[key]?.[lang] ?? key;
-    if (vars) Object.entries(vars).forEach(([k, v]) => (s = s.replaceAll(`{${k}}`, String(v))));
-    return s;
   };
 
   return <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>;
