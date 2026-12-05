@@ -44,8 +44,12 @@ export function ErrorState({ error, onRetry, className }: { error: Error; onRetr
   );
 }
 
+/**
+ * Rendered as a block-level <span> so it is valid HTML anywhere,
+ * including inside <p>, <button> or <label> while text is loading.
+ */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse bg-panel", className)} aria-hidden />;
+  return <span className={cn("block animate-pulse bg-panel", className)} aria-hidden />;
 }
 
 export function PageSkeleton() {
